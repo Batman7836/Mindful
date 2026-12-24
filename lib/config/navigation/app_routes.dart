@@ -23,6 +23,7 @@ import 'package:mindful/ui/screens/settings/settings_screen.dart';
 import 'package:mindful/ui/screens/shorts_blocking/shorts_blocking_screen.dart';
 import 'package:mindful/ui/screens/notifications/notifications_screen.dart';
 import 'package:mindful/ui/screens/productivity/habits/habits_screen.dart';
+import 'package:mindful/ui/screens/productivity/notes/notes_screen.dart';
 import 'package:mindful/ui/screens/productivity/tasks/tasks_screen.dart';
 import 'package:mindful/ui/screens/websites_blocking/websites_blocking_screen.dart';
 import 'package:mindful/ui/splash_screen.dart';
@@ -47,6 +48,7 @@ class AppRoutes {
 
   static const String habitsPath = '/habits';
   static const String tasksPath = '/tasks';
+  static const String notesPath = '/notes';
 
   static final Map<String, Widget Function(BuildContext)> routes = {
     /// Root
@@ -109,5 +111,8 @@ class AppRoutes {
 
     /// Productivity - Tasks and todos screen
     tasksPath: (context) => const TasksScreen(),
+
+    /// Productivity - Notes and lists screen
+    notesPath: (context) => const NotesScreen(),
   };
 }

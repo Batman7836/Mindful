@@ -1559,9 +1559,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notes_tile_subtitle => 'Capture thoughts, checklists, or ideas.';
 
   @override
-  String get coming_soon_snack_alert => 'Coming soon...';
-
-  @override
   String get habits_tab_title => 'Habits';
 
   @override
@@ -1734,4 +1731,81 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tasks_filter_all => 'All';
+
+  @override
+  String get notes_tab_title => 'Notes and lists';
+
+  @override
+  String get notes_tab_info =>
+      'Capture quick thoughts, ideas, or interactive checklists and pin important items to the top.';
+
+  @override
+  String get notes_pinned_heading => 'Pinned';
+
+  @override
+  String get notes_others_heading => 'Others';
+
+  @override
+  String get notes_empty_list_hint =>
+      'No notes or lists yet. Tap \'New note\' to capture something.';
+
+  @override
+  String get notes_new_fab_button => 'New note';
+
+  @override
+  String get notes_create_dialog_title => 'New note';
+
+  @override
+  String get notes_edit_dialog_title => 'Edit note';
+
+  @override
+  String get notes_title_hint => 'Title';
+
+  @override
+  String get notes_content_hint => 'Write a note...';
+
+  @override
+  String get notes_type_text_label => 'Note';
+
+  @override
+  String get notes_type_checklist_label => 'Checklist';
+
+  @override
+  String get notes_filter_all => 'All';
+
+  @override
+  String get notes_checklist_add_hint => 'Add checklist item';
+
+  @override
+  String notes_checklist_progress(int completed, int total) {
+    return '$completed/$total done';
+  }
+
+  @override
+  String notes_checklist_more_items(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get notes_pin_tooltip => 'Pin';
+
+  @override
+  String get notes_unpin_tooltip => 'Unpin';
+
+  @override
+  String get notes_untitled_label => 'Untitled';
+
+  @override
+  String get notes_empty_alert =>
+      'Please enter a title, note text, or checklist item.';
+
+  @override
+  String get notes_save_button => 'Save';
+
+  @override
+  String get notes_delete_dialog_title => 'Delete note';
+
+  @override
+  String get notes_delete_dialog_info =>
+      'Are you sure you want to delete this note?';
 }

@@ -2733,12 +2733,6 @@ abstract class AppLocalizations {
   /// **'Capture thoughts, checklists, or ideas.'**
   String get notes_tile_subtitle;
 
-  /// No description provided for @coming_soon_snack_alert.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon...'**
-  String get coming_soon_snack_alert;
-
   /// No description provided for @habits_tab_title.
   ///
   /// In en, this message translates to:
@@ -3044,6 +3038,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get tasks_filter_all;
+
+  /// No description provided for @notes_tab_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and lists'**
+  String get notes_tab_title;
+
+  /// No description provided for @notes_tab_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture quick thoughts, ideas, or interactive checklists and pin important items to the top.'**
+  String get notes_tab_info;
+
+  /// No description provided for @notes_pinned_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get notes_pinned_heading;
+
+  /// No description provided for @notes_others_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get notes_others_heading;
+
+  /// No description provided for @notes_empty_list_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes or lists yet. Tap \'New note\' to capture something.'**
+  String get notes_empty_list_hint;
+
+  /// No description provided for @notes_new_fab_button.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get notes_new_fab_button;
+
+  /// No description provided for @notes_create_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get notes_create_dialog_title;
+
+  /// No description provided for @notes_edit_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get notes_edit_dialog_title;
+
+  /// No description provided for @notes_title_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get notes_title_hint;
+
+  /// No description provided for @notes_content_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a note...'**
+  String get notes_content_hint;
+
+  /// No description provided for @notes_type_text_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get notes_type_text_label;
+
+  /// No description provided for @notes_type_checklist_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get notes_type_checklist_label;
+
+  /// No description provided for @notes_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notes_filter_all;
+
+  /// No description provided for @notes_checklist_add_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add checklist item'**
+  String get notes_checklist_add_hint;
+
+  /// No description provided for @notes_checklist_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed}/{total} done'**
+  String notes_checklist_progress(int completed, int total);
+
+  /// No description provided for @notes_checklist_more_items.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String notes_checklist_more_items(int count);
+
+  /// No description provided for @notes_pin_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get notes_pin_tooltip;
+
+  /// No description provided for @notes_unpin_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get notes_unpin_tooltip;
+
+  /// No description provided for @notes_untitled_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get notes_untitled_label;
+
+  /// No description provided for @notes_empty_alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title, note text, or checklist item.'**
+  String get notes_empty_alert;
+
+  /// No description provided for @notes_save_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get notes_save_button;
+
+  /// No description provided for @notes_delete_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get notes_delete_dialog_title;
+
+  /// No description provided for @notes_delete_dialog_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this note?'**
+  String get notes_delete_dialog_info;
 }
 
 class _AppLocalizationsDelegate

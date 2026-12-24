@@ -621,7 +621,6 @@
     "tasks_tile_subtitle": "Plan your future with tasks and todos.",
     "notes_tile_title": "Notes and lists",
     "notes_tile_subtitle": "Capture thoughts, checklists, or ideas.",
-    "coming_soon_snack_alert": "Coming soon...",
     "@----------------------------- HABITS SCREEN -----------------------------": {},
     "habits_tab_title": "Habits",
     "habits_tab_info": "Build positive routines by checking off your habits daily and keeping your streaks alive.",
@@ -726,5 +725,46 @@
     "tasks_clear_completed_button": "Clear completed",
     "tasks_clear_completed_dialog_title": "Clear completed tasks",
     "tasks_clear_completed_dialog_info": "Are you sure you want to permanently remove all completed tasks?",
-    "tasks_filter_all": "All"
+    "tasks_filter_all": "All",
+    "@----------------------------- NOTES SCREEN -----------------------------": {},
+    "notes_tab_title": "Notes and lists",
+    "notes_tab_info": "Capture quick thoughts, ideas, or interactive checklists and pin important items to the top.",
+    "notes_pinned_heading": "Pinned",
+    "notes_others_heading": "Others",
+    "notes_empty_list_hint": "No notes or lists yet. Tap 'New note' to capture something.",
+    "notes_new_fab_button": "New note",
+    "notes_create_dialog_title": "New note",
+    "notes_edit_dialog_title": "Edit note",
+    "notes_title_hint": "Title",
+    "notes_content_hint": "Write a note...",
+    "notes_type_text_label": "Note",
+    "notes_type_checklist_label": "Checklist",
+    "notes_filter_all": "All",
+    "notes_checklist_add_hint": "Add checklist item",
+    "notes_checklist_progress": "{completed}/{total} done",
+    "@notes_checklist_progress": {
+        "placeholders": {
+            "completed": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "notes_checklist_more_items": "+{count} more",
+    "@notes_checklist_more_items": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "notes_pin_tooltip": "Pin",
+    "notes_unpin_tooltip": "Unpin",
+    "notes_untitled_label": "Untitled",
+    "notes_empty_alert": "Please enter a title, note text, or checklist item.",
+    "notes_save_button": "Save",
+    "notes_delete_dialog_title": "Delete note",
+    "notes_delete_dialog_info": "Are you sure you want to delete this note?"
 }

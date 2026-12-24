@@ -203,10 +203,8 @@ class TabDashboard extends ConsumerWidget {
           titleText: context.locale.notes_tile_title,
           subtitleText: context.locale.notes_tile_subtitle,
           trailing: const Icon(FluentIcons.chevron_right_20_regular),
-          onPressed: () => context.showSnackAlert(
-            context.locale.coming_soon_snack_alert,
-            icon: FluentIcons.info_20_filled,
-          ),
+          onPressed: () =>
+              Navigator.of(context).pushNamed(AppRoutes.notesPath),
         ),
       ];
 }
