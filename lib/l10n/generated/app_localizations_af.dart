@@ -1629,4 +1629,96 @@ class AppLocalizationsAf extends AppLocalizations {
 
   @override
   String get habits_done_today_label => 'Done today';
+
+  @override
+  String get tasks_tab_title => 'Tasks and todos';
+
+  @override
+  String get tasks_tab_info =>
+      'Plan your future with prioritized tasks, optional due dates, and clean progress tracking.';
+
+  @override
+  String tasks_pending_heading(int count) {
+    return 'Pending ($count)';
+  }
+
+  @override
+  String tasks_completed_heading(int count) {
+    return 'Completed ($count)';
+  }
+
+  @override
+  String get tasks_empty_list_hint =>
+      'All caught up! Tap \'New task\' to add a todo.';
+
+  @override
+  String get tasks_new_fab_button => 'New task';
+
+  @override
+  String get tasks_create_dialog_title => 'New task';
+
+  @override
+  String get tasks_edit_dialog_title => 'Edit task';
+
+  @override
+  String get tasks_title_hint => 'Task title';
+
+  @override
+  String get tasks_description_hint => 'Details (optional)';
+
+  @override
+  String get tasks_priority_label => 'Priority';
+
+  @override
+  String get tasks_priority_low => 'Low';
+
+  @override
+  String get tasks_priority_medium => 'Medium';
+
+  @override
+  String get tasks_priority_high => 'High';
+
+  @override
+  String get tasks_due_date_label => 'Due date';
+
+  @override
+  String get tasks_no_due_date_label => 'No due date';
+
+  @override
+  String get tasks_due_today_label => 'Today';
+
+  @override
+  String get tasks_due_tomorrow_label => 'Tomorrow';
+
+  @override
+  String get tasks_overdue_label => 'Overdue';
+
+  @override
+  String get tasks_clear_date_tooltip => 'Clear due date';
+
+  @override
+  String get tasks_empty_title_alert => 'Please enter a task title.';
+
+  @override
+  String get tasks_save_button => 'Save';
+
+  @override
+  String get tasks_delete_dialog_title => 'Delete task';
+
+  @override
+  String get tasks_delete_dialog_info =>
+      'Are you sure you want to delete this task?';
+
+  @override
+  String get tasks_clear_completed_button => 'Clear completed';
+
+  @override
+  String get tasks_clear_completed_dialog_title => 'Clear completed tasks';
+
+  @override
+  String get tasks_clear_completed_dialog_info =>
+      'Are you sure you want to permanently remove all completed tasks?';
+
+  @override
+  String get tasks_filter_all => 'All';
 }

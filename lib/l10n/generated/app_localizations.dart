@@ -2876,6 +2876,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done today'**
   String get habits_done_today_label;
+
+  /// No description provided for @tasks_tab_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks and todos'**
+  String get tasks_tab_title;
+
+  /// No description provided for @tasks_tab_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your future with prioritized tasks, optional due dates, and clean progress tracking.'**
+  String get tasks_tab_info;
+
+  /// No description provided for @tasks_pending_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending ({count})'**
+  String tasks_pending_heading(int count);
+
+  /// No description provided for @tasks_completed_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed ({count})'**
+  String tasks_completed_heading(int count);
+
+  /// No description provided for @tasks_empty_list_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up! Tap \'New task\' to add a todo.'**
+  String get tasks_empty_list_hint;
+
+  /// No description provided for @tasks_new_fab_button.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get tasks_new_fab_button;
+
+  /// No description provided for @tasks_create_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get tasks_create_dialog_title;
+
+  /// No description provided for @tasks_edit_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get tasks_edit_dialog_title;
+
+  /// No description provided for @tasks_title_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Task title'**
+  String get tasks_title_hint;
+
+  /// No description provided for @tasks_description_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get tasks_description_hint;
+
+  /// No description provided for @tasks_priority_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get tasks_priority_label;
+
+  /// No description provided for @tasks_priority_low.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get tasks_priority_low;
+
+  /// No description provided for @tasks_priority_medium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get tasks_priority_medium;
+
+  /// No description provided for @tasks_priority_high.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get tasks_priority_high;
+
+  /// No description provided for @tasks_due_date_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get tasks_due_date_label;
+
+  /// No description provided for @tasks_no_due_date_label.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get tasks_no_due_date_label;
+
+  /// No description provided for @tasks_due_today_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tasks_due_today_label;
+
+  /// No description provided for @tasks_due_tomorrow_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tasks_due_tomorrow_label;
+
+  /// No description provided for @tasks_overdue_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get tasks_overdue_label;
+
+  /// No description provided for @tasks_clear_date_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear due date'**
+  String get tasks_clear_date_tooltip;
+
+  /// No description provided for @tasks_empty_title_alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a task title.'**
+  String get tasks_empty_title_alert;
+
+  /// No description provided for @tasks_save_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get tasks_save_button;
+
+  /// No description provided for @tasks_delete_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task'**
+  String get tasks_delete_dialog_title;
+
+  /// No description provided for @tasks_delete_dialog_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this task?'**
+  String get tasks_delete_dialog_info;
+
+  /// No description provided for @tasks_clear_completed_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear completed'**
+  String get tasks_clear_completed_button;
+
+  /// No description provided for @tasks_clear_completed_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear completed tasks'**
+  String get tasks_clear_completed_dialog_title;
+
+  /// No description provided for @tasks_clear_completed_dialog_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to permanently remove all completed tasks?'**
+  String get tasks_clear_completed_dialog_info;
+
+  /// No description provided for @tasks_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get tasks_filter_all;
 }
 
 class _AppLocalizationsDelegate
