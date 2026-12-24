@@ -1795,4 +1795,74 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get notes_delete_dialog_info =>
       'Are you sure you want to delete this note?';
+
+  @override
+  String get productivity_reminder_section => 'Reminders & enforcement';
+
+  @override
+  String get productivity_reminder_time_label => 'Reminder time';
+
+  @override
+  String get productivity_no_reminder_label => 'No reminder';
+
+  @override
+  String get productivity_clear_reminder_tooltip => 'Clear reminder';
+
+  @override
+  String get productivity_reminder_days_label => 'Repeat days';
+
+  @override
+  String get productivity_nag_toggle_title => 'Keep nudging until done';
+
+  @override
+  String get productivity_nag_toggle_subtitle =>
+      'Pin reminder and re-alert until checked off.';
+
+  @override
+  String productivity_nag_interval_label(int mins) {
+    return 'Nudge every ${mins}m';
+  }
+
+  @override
+  String get productivity_enforce_toggle_title => 'Block apps until done';
+
+  @override
+  String get productivity_enforce_toggle_subtitle =>
+      'Lock distracting apps once due until completed.';
+
+  @override
+  String get productivity_select_apps_label => 'Blocked apps';
+
+  @override
+  String productivity_select_apps_count(int count) {
+    return '$count apps selected';
+  }
+
+  @override
+  String get productivity_select_apps_empty => 'Tap to select apps to lock';
+
+  @override
+  String get productivity_apps_picker_title => 'Select apps to lock';
+
+  @override
+  String get productivity_apps_search_hint => 'Search apps...';
+
+  @override
+  String get productivity_apps_done_button => 'Done';
+
+  @override
+  String productivity_locked_apps_badge(int count) {
+    return '$count locked';
+  }
+
+  @override
+  String get productivity_focus_action_tooltip => 'Start focus session';
+
+  @override
+  String get productivity_focus_button => 'Focus';
+
+  @override
+  String productivity_nag_badge(int mins) {
+    return 'Nudge ${mins}m';
+  }
 }

@@ -274,6 +274,16 @@ class MethodChannelService {
         isTheSessionSuccessful,
       );
 
+  /// Syncs Productivity habits & tasks reminder/nag/app-blocking schedules
+  /// to native Android alarms and [MindfulTrackerService].
+  Future<bool> updateProductivitySchedules(
+    Map<String, dynamic> schedulesPayload,
+  ) async =>
+      await _methodChannel.invokeMethod(
+        'updateProductivitySchedules',
+        jsonEncode(schedulesPayload),
+      );
+
   // ===========================================================================================
   // ==================================== PERMISSIONS ==========================================
   // ===========================================================================================

@@ -8,6 +8,7 @@
  *
  */
 
+import 'package:drift/drift.dart' show Value;
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +22,7 @@ import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/dialogs/confirmation_dialog.dart';
 import 'package:mindful/ui/screens/productivity/habits/habit_icons.dart';
+import 'package:mindful/ui/screens/productivity/widgets/productivity_enforcement_controls.dart';
 
 /// Opens a Material 3 modal bottom sheet to create or edit a [Habit].
 Future<void> showHabitEditorSheet({
@@ -55,6 +57,12 @@ class _HabitEditorSheetState extends ConsumerState<_HabitEditorSheet> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
   late int _selectedIconIndex;
+  int? _reminderMinutes;
+  late List<bool> _reminderDays;
+  late bool _nagEnabled;
+  late int _nagIntervalMins;
+  late bool _enforceBlocking;
+  late List<String> _blockedApps;
   bool _isSaving = false;
 
   bool get _isEditing => widget.existingHabit != null;
@@ -62,11 +70,19 @@ class _HabitEditorSheetState extends ConsumerState<_HabitEditorSheet> {
   @override
   void initState() {
     super.initState();
-    _titleController =
-        TextEditingController(text: widget.existingHabit?.title ?? "");
+    final existing = widget.existingHabit;
+    _titleController = TextEditingController(text: existing?.title ?? "");
     _descriptionController =
-        TextEditingController(text: widget.existingHabit?.description ?? "");
-    _selectedIconIndex = widget.existingHabit?.iconIndex ?? 0;
+        TextEditingController(text: existing?.description ?? "");
+    _selectedIconIndex = existing?.iconIndex ?? 0;
+    _reminderMinutes = existing?.reminderMinutes;
+    _reminderDays = existing != null && existing.reminderDays.length == 7
+        ? List<bool>.from(existing.reminderDays)
+        : List<bool>.filled(7, true);
+    _nagEnabled = existing?.nagEnabled ?? false;
+    _nagIntervalMins = existing?.nagIntervalMins ?? 15;
+    _enforceBlocking = existing?.enforceBlocking ?? false;
+    _blockedApps = List<String>.from(existing?.blockedApps ?? const []);
   }
 
   @override
@@ -92,6 +108,12 @@ class _HabitEditorSheetState extends ConsumerState<_HabitEditorSheet> {
           title: title,
           description: _descriptionController.text.trim(),
           iconIndex: _selectedIconIndex,
+          reminderMinutes: Value(_reminderMinutes),
+          reminderDays: _reminderDays,
+          nagEnabled: _reminderMinutes != null && _nagEnabled,
+          nagIntervalMins: _nagIntervalMins,
+          enforceBlocking: _enforceBlocking && _blockedApps.isNotEmpty,
+          blockedApps: _blockedApps,
         ),
       );
     } else {
@@ -99,6 +121,12 @@ class _HabitEditorSheetState extends ConsumerState<_HabitEditorSheet> {
         title: title,
         description: _descriptionController.text.trim(),
         iconIndex: _selectedIconIndex,
+        reminderMinutes: _reminderMinutes,
+        reminderDays: _reminderDays,
+        nagEnabled: _reminderMinutes != null && _nagEnabled,
+        nagIntervalMins: _nagIntervalMins,
+        enforceBlocking: _enforceBlocking && _blockedApps.isNotEmpty,
+        blockedApps: _blockedApps,
       );
     }
 
@@ -214,6 +242,27 @@ class _HabitEditorSheetState extends ConsumerState<_HabitEditorSheet> {
                   ),
                 );
               }),
+            ),
+            16.vBox,
+
+            /// Reminders, persistent nudges, and app-blocking enforcement
+            ProductivityEnforcementControls(
+              reminderMinutes: _reminderMinutes,
+              onReminderMinutesChanged: (v) =>
+                  setState(() => _reminderMinutes = v),
+              reminderDays: _reminderDays,
+              onReminderDaysChanged: (days) =>
+                  setState(() => _reminderDays = days),
+              nagEnabled: _nagEnabled,
+              onNagEnabledChanged: (v) => setState(() => _nagEnabled = v),
+              nagIntervalMins: _nagIntervalMins,
+              onNagIntervalChanged: (v) => setState(() => _nagIntervalMins = v),
+              enforceBlocking: _enforceBlocking,
+              onEnforceBlockingChanged: (v) =>
+                  setState(() => _enforceBlocking = v),
+              blockedApps: _blockedApps,
+              onBlockedAppsChanged: (apps) =>
+                  setState(() => _blockedApps = apps),
             ),
             20.vBox,
 

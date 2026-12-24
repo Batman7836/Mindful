@@ -24,6 +24,7 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.mindful.android.generics.SafeServiceConnection
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleMidnightResetTask
+import com.mindful.android.helpers.ProductivityEnforcementHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.services.accessibility.MindfulAccessibilityService
 import com.mindful.android.services.accessibility.MindfulAccessibilityService.Companion.ACTION_MIDNIGHT_ACCESSIBILITY_RESET
@@ -92,6 +93,9 @@ class MidnightResetReceiver : BroadcastReceiver() {
                     // Else at least reset short content screen time
                     SharedPrefsHelper.getSetShortsScreenTimeMs(context, 0L)
                 }
+
+                // Reschedule daily productivity reminders & evaluate new day's locks
+                ProductivityEnforcementHelper.reconcileFromDisk(context.applicationContext)
 
                 Log.d(TAG, "doWork: Midnight reset work completed successfully")
                 return Result.success()

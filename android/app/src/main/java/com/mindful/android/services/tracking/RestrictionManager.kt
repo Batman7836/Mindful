@@ -21,6 +21,7 @@ class RestrictionManager(
     val isIdle: Boolean
         get() = focusedApps.isEmpty()
                 && bedtimeApps.isEmpty()
+                && productivityBlockedApps.isEmpty()
                 && appsRestrictions.isEmpty()
                 && restrictionGroups.isEmpty()
 
@@ -28,9 +29,10 @@ class RestrictionManager(
     private var appsRestrictions = HashMap<String, AppRestriction>()
     private var restrictionGroups = HashMap<Int, RestrictionGroup>()
 
-    // Focus
+    // Focus, Bedtime & Productivity enforcement
     private var focusedApps = setOf<String>()
     private var bedtimeApps = setOf<String>()
+    private var productivityBlockedApps = mapOf<String, Pair<String, String>>()
 
     //  Cache
     private val appsLaunchCount = HashMap<String, Int>(0)
@@ -73,6 +75,12 @@ class RestrictionManager(
         bedtimeApps = apps ?: emptySet()
         if (apps == null) stopIfNoUsage.invoke()
         Log.d(TAG, "updateBedtimeApps: Bedtime apps updated: $bedtimeApps")
+    }
+
+    fun updateProductivityApps(apps: Map<String, Pair<String, String>>?) {
+        productivityBlockedApps = apps ?: emptyMap()
+        if (productivityBlockedApps.isEmpty()) stopIfNoUsage.invoke()
+        Log.d(TAG, "updateProductivityApps: Productivity locked apps updated: ${productivityBlockedApps.keys}")
     }
 
 
@@ -122,6 +130,15 @@ class RestrictionManager(
             bedtimeApps.contains(packageName) -> RestrictionState(
                 type = RestrictionType.BEDTIME,
             )
+
+            productivityBlockedApps.containsKey(packageName) -> {
+                val (label, route) = productivityBlockedApps[packageName]!!
+                RestrictionState(
+                    type = RestrictionType.PRODUCTIVITY,
+                    productivityLabel = label,
+                    productivityRoute = route,
+                )
+            }
 
             alreadyRestrictedApps.containsKey(packageName) -> alreadyRestrictedApps[packageName]
             else -> null

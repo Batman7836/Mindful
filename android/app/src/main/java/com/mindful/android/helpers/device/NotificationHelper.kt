@@ -47,6 +47,7 @@ object NotificationHelper {
     private const val SERVICE_CHANNEL_ID: String =
         "mindful.notification.channel.SERVICE"
     const val USAGE_REMINDERS_CHANNEL_ID: String = "mindful.notification.channel.USAGE_REMINDERS"
+    const val PRODUCTIVITY_CHANNEL_ID: String = "mindful.notification.channel.PRODUCTIVITY"
 
     /**
      * Registers notification channels for the application. This method creates and registers
@@ -113,6 +114,16 @@ object NotificationHelper {
                     "These notifications include usage reminders for timed apps."
             }
 
+            val productivityChannel = NotificationChannel(
+                PRODUCTIVITY_CHANNEL_ID,
+                "Productivity Reminders",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                enableVibration(true)
+                description =
+                    "Scheduled reminders and nudges for your daily habits and tasks."
+            }
+
             // Register channels
             val notificationManager =
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -123,7 +134,8 @@ object NotificationHelper {
                     bedtimeChannel,
                     notificationBatchingChannel,
                     serviceChannel,
-                    usageRemindersChannel
+                    usageRemindersChannel,
+                    productivityChannel
                 )
             )
         }

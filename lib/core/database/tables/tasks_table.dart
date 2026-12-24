@@ -9,6 +9,7 @@
  */
 
 import 'package:drift/drift.dart';
+import 'package:mindful/core/database/converters/string_list_converter.dart';
 import 'package:mindful/core/enums/task_priority.dart';
 
 @DataClassName("TaskItem")
@@ -31,6 +32,24 @@ class TasksTable extends Table {
 
   /// Optional due date for the task
   DateTimeColumn get dueDate => dateTime().nullable()();
+
+  /// Optional reminder time as minutes from midnight (0..1439)
+  IntColumn get reminderMinutes => integer().nullable()();
+
+  /// Whether to keep nudging / showing persistent reminder until completed
+  BoolColumn get nagEnabled => boolean().withDefault(const Constant(false))();
+
+  /// Re-notification interval in minutes when [nagEnabled] is true
+  IntColumn get nagIntervalMins => integer().withDefault(const Constant(15))();
+
+  /// Whether to block [blockedApps] once due until the task is completed
+  BoolColumn get enforceBlocking =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Package names locked when [enforceBlocking] is active for this task
+  TextColumn get blockedApps => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant("[]"))();
 
   /// Timestamp when the task was marked completed
   DateTimeColumn get completedAt => dateTime().nullable()();

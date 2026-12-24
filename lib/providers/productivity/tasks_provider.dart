@@ -8,12 +8,13 @@
  *
  */
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/database/daos/productivity_dao.dart';
 import 'package:mindful/core/enums/task_priority.dart';
 import 'package:mindful/core/services/drift_db_service.dart';
+import 'package:mindful/core/services/productivity_sync_service.dart';
 
 @immutable
 class TasksState {
@@ -59,12 +60,27 @@ final tasksProvider = StateNotifierProvider<TasksNotifier, TasksState>(
   (ref) => TasksNotifier(),
 );
 
-class TasksNotifier extends StateNotifier<TasksState> {
+class TasksNotifier extends StateNotifier<TasksState>
+    with WidgetsBindingObserver {
   late final ProductivityDao _dao;
 
   TasksNotifier() : super(const TasksState()) {
     _dao = DriftDbService.instance.driftDb.productivityDao;
+    WidgetsBinding.instance.addObserver(this);
     refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      refresh();
+    }
   }
 
   Future<void> refresh() async {
@@ -82,14 +98,25 @@ class TasksNotifier extends StateNotifier<TasksState> {
     String description = "",
     TaskPriority priority = TaskPriority.medium,
     DateTime? dueDate,
+    int? reminderMinutes,
+    bool nagEnabled = false,
+    int nagIntervalMins = 15,
+    bool enforceBlocking = false,
+    List<String> blockedApps = const [],
   }) async {
     final created = await _dao.insertTask(
       title: title.trim(),
       description: description.trim(),
       priority: priority,
       dueDate: dueDate,
+      reminderMinutes: reminderMinutes,
+      nagEnabled: nagEnabled,
+      nagIntervalMins: nagIntervalMins,
+      enforceBlocking: enforceBlocking,
+      blockedApps: blockedApps,
     );
     await refresh();
+    await ProductivitySyncService.syncToNative();
     return created;
   }
 
@@ -101,20 +128,24 @@ class TasksNotifier extends StateNotifier<TasksState> {
       ),
     );
     await refresh();
+    await ProductivitySyncService.syncToNative();
   }
 
   Future<void> toggleCompletion(int id, bool isCompleted) async {
     await _dao.toggleTaskCompletion(id, isCompleted);
     await refresh();
+    await ProductivitySyncService.syncToNative();
   }
 
   Future<void> deleteTask(int id) async {
     await _dao.deleteTask(id);
     await refresh();
+    await ProductivitySyncService.syncToNative();
   }
 
   Future<void> clearCompleted() async {
     await _dao.clearCompletedTasks();
     await refresh();
+    await ProductivitySyncService.syncToNative();
   }
 }

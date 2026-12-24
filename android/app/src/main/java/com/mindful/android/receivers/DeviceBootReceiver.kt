@@ -21,6 +21,7 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper
+import com.mindful.android.helpers.ProductivityEnforcementHelper
 import com.mindful.android.helpers.device.NotificationHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.workers.FlutterBgExecutionWorker
@@ -51,6 +52,9 @@ class DeviceBootReceiver : BroadcastReceiver() {
 
                     // Reschedule midnight reset task
                     AlarmTasksSchedulingHelper.scheduleMidnightResetTask(context, false)
+
+                    // Reschedule productivity reminders and re-apply active app locks
+                    ProductivityEnforcementHelper.reconcileFromDisk(context.applicationContext)
 
                     // Queue a one-time work request to execute BootWorker tasks
                     WorkManager.getInstance(context).enqueueUniqueWork(

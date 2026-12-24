@@ -3176,6 +3176,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to delete this note?'**
   String get notes_delete_dialog_info;
+
+  /// No description provided for @productivity_reminder_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & enforcement'**
+  String get productivity_reminder_section;
+
+  /// No description provided for @productivity_reminder_time_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get productivity_reminder_time_label;
+
+  /// No description provided for @productivity_no_reminder_label.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get productivity_no_reminder_label;
+
+  /// No description provided for @productivity_clear_reminder_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear reminder'**
+  String get productivity_clear_reminder_tooltip;
+
+  /// No description provided for @productivity_reminder_days_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat days'**
+  String get productivity_reminder_days_label;
+
+  /// No description provided for @productivity_nag_toggle_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep nudging until done'**
+  String get productivity_nag_toggle_title;
+
+  /// No description provided for @productivity_nag_toggle_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin reminder and re-alert until checked off.'**
+  String get productivity_nag_toggle_subtitle;
+
+  /// No description provided for @productivity_nag_interval_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudge every {mins}m'**
+  String productivity_nag_interval_label(int mins);
+
+  /// No description provided for @productivity_enforce_toggle_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Block apps until done'**
+  String get productivity_enforce_toggle_title;
+
+  /// No description provided for @productivity_enforce_toggle_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock distracting apps once due until completed.'**
+  String get productivity_enforce_toggle_subtitle;
+
+  /// No description provided for @productivity_select_apps_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked apps'**
+  String get productivity_select_apps_label;
+
+  /// No description provided for @productivity_select_apps_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} apps selected'**
+  String productivity_select_apps_count(int count);
+
+  /// No description provided for @productivity_select_apps_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to select apps to lock'**
+  String get productivity_select_apps_empty;
+
+  /// No description provided for @productivity_apps_picker_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Select apps to lock'**
+  String get productivity_apps_picker_title;
+
+  /// No description provided for @productivity_apps_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search apps...'**
+  String get productivity_apps_search_hint;
+
+  /// No description provided for @productivity_apps_done_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get productivity_apps_done_button;
+
+  /// No description provided for @productivity_locked_apps_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} locked'**
+  String productivity_locked_apps_badge(int count);
+
+  /// No description provided for @productivity_focus_action_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus session'**
+  String get productivity_focus_action_tooltip;
+
+  /// No description provided for @productivity_focus_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get productivity_focus_button;
+
+  /// No description provided for @productivity_nag_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudge {mins}m'**
+  String productivity_nag_badge(int mins);
 }
 
 class _AppLocalizationsDelegate

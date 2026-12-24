@@ -23,6 +23,7 @@ import 'package:mindful/ui/common/content_section_header.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/dialogs/confirmation_dialog.dart';
+import 'package:mindful/ui/screens/productivity/widgets/productivity_enforcement_controls.dart';
 
 /// Opens a Material 3 modal bottom sheet to create or edit a [TaskItem].
 Future<void> showTaskEditorSheet({
@@ -58,6 +59,11 @@ class _TaskEditorSheetState extends ConsumerState<_TaskEditorSheet> {
   late final TextEditingController _descriptionController;
   late TaskPriority _priority;
   DateTime? _dueDate;
+  int? _reminderMinutes;
+  late bool _nagEnabled;
+  late int _nagIntervalMins;
+  late bool _enforceBlocking;
+  late List<String> _blockedApps;
   bool _isSaving = false;
 
   bool get _isEditing => widget.existingTask != null;
@@ -65,12 +71,17 @@ class _TaskEditorSheetState extends ConsumerState<_TaskEditorSheet> {
   @override
   void initState() {
     super.initState();
-    _titleController =
-        TextEditingController(text: widget.existingTask?.title ?? "");
+    final existing = widget.existingTask;
+    _titleController = TextEditingController(text: existing?.title ?? "");
     _descriptionController =
-        TextEditingController(text: widget.existingTask?.description ?? "");
-    _priority = widget.existingTask?.priority ?? TaskPriority.medium;
-    _dueDate = widget.existingTask?.dueDate?.dateOnly;
+        TextEditingController(text: existing?.description ?? "");
+    _priority = existing?.priority ?? TaskPriority.medium;
+    _dueDate = existing?.dueDate?.dateOnly;
+    _reminderMinutes = existing?.reminderMinutes;
+    _nagEnabled = existing?.nagEnabled ?? false;
+    _nagIntervalMins = existing?.nagIntervalMins ?? 15;
+    _enforceBlocking = existing?.enforceBlocking ?? false;
+    _blockedApps = List<String>.from(existing?.blockedApps ?? const []);
   }
 
   @override
@@ -110,6 +121,11 @@ class _TaskEditorSheetState extends ConsumerState<_TaskEditorSheet> {
           description: _descriptionController.text.trim(),
           priority: _priority,
           dueDate: Value(_dueDate),
+          reminderMinutes: Value(_reminderMinutes),
+          nagEnabled: _reminderMinutes != null && _nagEnabled,
+          nagIntervalMins: _nagIntervalMins,
+          enforceBlocking: _enforceBlocking && _blockedApps.isNotEmpty,
+          blockedApps: _blockedApps,
         ),
       );
     } else {
@@ -118,6 +134,11 @@ class _TaskEditorSheetState extends ConsumerState<_TaskEditorSheet> {
         description: _descriptionController.text.trim(),
         priority: _priority,
         dueDate: _dueDate,
+        reminderMinutes: _reminderMinutes,
+        nagEnabled: _reminderMinutes != null && _nagEnabled,
+        nagIntervalMins: _nagIntervalMins,
+        enforceBlocking: _enforceBlocking && _blockedApps.isNotEmpty,
+        blockedApps: _blockedApps,
       );
     }
 
@@ -317,6 +338,24 @@ class _TaskEditorSheetState extends ConsumerState<_TaskEditorSheet> {
                     ),
                 ],
               ),
+            ),
+            16.vBox,
+
+            /// Reminders, persistent nudges, and app-blocking enforcement
+            ProductivityEnforcementControls(
+              reminderMinutes: _reminderMinutes,
+              onReminderMinutesChanged: (v) =>
+                  setState(() => _reminderMinutes = v),
+              nagEnabled: _nagEnabled,
+              onNagEnabledChanged: (v) => setState(() => _nagEnabled = v),
+              nagIntervalMins: _nagIntervalMins,
+              onNagIntervalChanged: (v) => setState(() => _nagIntervalMins = v),
+              enforceBlocking: _enforceBlocking,
+              onEnforceBlockingChanged: (v) =>
+                  setState(() => _enforceBlocking = v),
+              blockedApps: _blockedApps,
+              onBlockedAppsChanged: (apps) =>
+                  setState(() => _blockedApps = apps),
             ),
             20.vBox,
 

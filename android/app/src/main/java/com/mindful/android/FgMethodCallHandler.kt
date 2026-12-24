@@ -13,6 +13,7 @@ import com.mindful.android.helpers.AlarmTasksSchedulingHelper.cancelBedtimeRouti
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.cancelNotificationBatchTask
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleBedtimeRoutineTasks
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleNotificationBatchTask
+import com.mindful.android.helpers.ProductivityEnforcementHelper
 import com.mindful.android.helpers.device.DeviceAppsHelper.getDeviceAppInfos
 import com.mindful.android.helpers.device.NewActivitiesLaunchHelper
 import com.mindful.android.helpers.device.NotificationHelper
@@ -270,6 +271,12 @@ class FgMethodCallHandler(
                     cancelNotificationBatchTask(context)
                 }
 
+                result.success(true)
+            }
+
+            "updateProductivitySchedules" -> {
+                val schedulesJson: String = call.arguments() ?: "{}"
+                ProductivityEnforcementHelper.syncFromFlutter(context, schedulesJson)
                 result.success(true)
             }
 

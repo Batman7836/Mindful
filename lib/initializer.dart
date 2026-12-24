@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mindful/core/services/drift_db_service.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
+import 'package:mindful/core/services/productivity_sync_service.dart';
 
 /// Initializer to initialize necessary things.
 class Initializer {
@@ -53,6 +54,9 @@ class Initializer {
     final notificationSettings = await uniqueDao.loadNotificationSettings();
     await MethodChannelService.instance
         .updateNotificationSettings(notificationSettings);
+
+    /// Sync Productivity reminders, nudges, and app locks
+    await ProductivitySyncService.syncToNative();
 
     debugPrint(
       "All necessary services and schedules are initialized and it took ${DateTime.now().difference(startTimeStamp).inMilliseconds}ms.",

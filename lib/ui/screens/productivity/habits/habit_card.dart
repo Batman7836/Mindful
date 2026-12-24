@@ -11,6 +11,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
@@ -24,6 +25,7 @@ import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/dialogs/confirmation_dialog.dart';
 import 'package:mindful/ui/screens/productivity/habits/habit_editor_sheet.dart';
 import 'package:mindful/ui/screens/productivity/habits/habit_icons.dart';
+import 'package:mindful/ui/screens/productivity/widgets/productivity_enforcement_controls.dart';
 
 class HabitCard extends ConsumerWidget {
   const HabitCard({
@@ -58,6 +60,8 @@ class HabitCard extends ConsumerWidget {
     final currentStreak = habitsState.currentStreak(habit.id);
     final bestStreak = habitsState.longestStreak(habit.id);
     final colorScheme = Theme.of(context).colorScheme;
+    final hasEnforcement =
+        habit.enforceBlocking && habit.blockedApps.isNotEmpty;
 
     // Last 7 calendar days ending today (oldest -> today)
     final last7Days = List.generate(
@@ -123,7 +127,23 @@ class HabitCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                8.hBox,
+                6.hBox,
+
+                /// Quick Focus Mode shortcut for incomplete active habits
+                if (!habit.isArchived && !isDoneToday) ...[
+                  IconButton(
+                    tooltip: context.locale.productivity_focus_action_tooltip,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => Navigator.of(context)
+                        .pushNamed(AppRoutes.focusModePath),
+                    icon: Icon(
+                      FluentIcons.target_arrow_20_regular,
+                      size: 20,
+                      color: colorScheme.primary,
+                    ),
+                  ),
+                  4.hBox,
+                ],
 
                 /// Trailing daily check-off button (or unarchive button for archived habits)
                 if (habit.isArchived)
@@ -158,7 +178,51 @@ class HabitCard extends ConsumerWidget {
               ],
             ),
 
-            12.vBox,
+            /// Reminder, nudge & app-lock badges
+            if (habit.reminderMinutes != null || hasEnforcement) ...[
+              10.vBox,
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  if (habit.reminderMinutes != null)
+                    _StreakPill(
+                      icon: FluentIcons.clock_20_regular,
+                      label: formatMinutesOfDay(
+                        context,
+                        habit.reminderMinutes!,
+                      ),
+                      fgColor: colorScheme.onSurfaceVariant,
+                      bgColor: colorScheme.surfaceContainerHigh,
+                    ),
+                  if (habit.reminderMinutes != null && habit.nagEnabled)
+                    _StreakPill(
+                      icon: FluentIcons.alert_urgent_20_regular,
+                      label: context.locale
+                          .productivity_nag_badge(habit.nagIntervalMins),
+                      fgColor: colorScheme.primary,
+                      bgColor: colorScheme.primary.withValues(alpha: 0.14),
+                    ),
+                  if (hasEnforcement)
+                    _StreakPill(
+                      icon: isDoneToday
+                          ? FluentIcons.lock_open_20_regular
+                          : FluentIcons.lock_closed_20_filled,
+                      label: context.locale.productivity_locked_apps_badge(
+                        habit.blockedApps.length,
+                      ),
+                      fgColor: isDoneToday
+                          ? colorScheme.onSurfaceVariant
+                          : colorScheme.error,
+                      bgColor: isDoneToday
+                          ? colorScheme.surfaceContainerHigh
+                          : colorScheme.error.withValues(alpha: 0.14),
+                    ),
+                ],
+              ),
+            ],
+
+            10.vBox,
 
             /// Streak metrics & 7-day check-off strip
             Row(
@@ -167,7 +231,12 @@ class HabitCard extends ConsumerWidget {
                 _StreakPill(
                   icon: FluentIcons.fire_20_filled,
                   label: context.locale.habits_streak_current(currentStreak),
-                  isHighlighted: currentStreak > 0,
+                  fgColor: currentStreak > 0
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
+                  bgColor: currentStreak > 0
+                      ? colorScheme.primary.withValues(alpha: 0.14)
+                      : colorScheme.surfaceContainerHigh,
                 ),
                 6.hBox,
 
@@ -175,7 +244,8 @@ class HabitCard extends ConsumerWidget {
                 _StreakPill(
                   icon: FluentIcons.trophy_20_regular,
                   label: context.locale.habits_streak_best(bestStreak),
-                  isHighlighted: false,
+                  fgColor: colorScheme.onSurfaceVariant,
+                  bgColor: colorScheme.surfaceContainerHigh,
                 ),
 
                 const Spacer(),
@@ -228,36 +298,31 @@ class _StreakPill extends StatelessWidget {
   const _StreakPill({
     required this.icon,
     required this.label,
-    required this.isHighlighted,
+    required this.fgColor,
+    required this.bgColor,
   });
 
   final IconData icon;
   final String label;
-  final bool isHighlighted;
+  final Color fgColor;
+  final Color bgColor;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final fg =
-        isHighlighted ? colorScheme.primary : colorScheme.onSurfaceVariant;
-    final bg = isHighlighted
-        ? colorScheme.primary.withValues(alpha: 0.14)
-        : colorScheme.surfaceContainerHigh;
-
     return RoundedContainer(
       circularRadius: 8,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      color: bg,
+      color: bgColor,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: fg),
+          Icon(icon, size: 14, color: fgColor),
           4.hBox,
           StyledText(
             label,
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: fg,
+            color: fgColor,
           ),
         ],
       ),

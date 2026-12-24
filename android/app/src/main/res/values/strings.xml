@@ -77,4 +77,14 @@
 
     <string name="notification_schedule_batch_title">Unread notifications</string>
     <string name="notification_schedule_batch_summery" comment="Number of notifications as placeholder" formatted="true">You have %d unread notifications while you were away. They’ll be marked as read after 24 hours.</string>
+
+    <string name="app_paused_restriction_productivity">Productivity lock</string>
+    <string name="app_paused_reason_productivity" formatted="true">Complete \'%s\' to unlock this app and keep your momentum going.</string>
+    <string name="app_paused_overlay_button_open_productivity">Open in Mindful</string>
+    <string name="productivity_reminder_habit_body">Time for your daily habit! Check it off to keep your streak alive.</string>
+    <string name="productivity_reminder_habit_blocking_body">Due now — distracting apps are locked until you check this habit off.</string>
+    <string name="productivity_reminder_task_body">Scheduled task reminder. Mark it done once finished.</string>
+    <string name="productivity_reminder_task_blocking_body">Due now — distracting apps are locked until you complete this task.</string>
+    <string name="productivity_action_mark_done">Mark done</string>
+    <string name="productivity_action_snooze">Snooze 15m</string>
 </resources>

@@ -22,4 +22,10 @@ data class RestrictionState(
 
     /** The type of reminder to show during app usage **/
     val reminderType: ReminderType = ReminderType.NONE,
+
+    /** Title of the pending habit or task locking the app when type == PRODUCTIVITY **/
+    val productivityLabel: String? = null,
+
+    /** Deep-link route (/habits or /tasks) when type == PRODUCTIVITY **/
+    val productivityRoute: String? = null,
 )

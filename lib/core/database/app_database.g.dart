@@ -6029,6 +6029,55 @@ class $HabitsTableTable extends HabitsTable
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("is_archived" IN (0, 1))'),
       defaultValue: const Constant(false));
+  static const VerificationMeta _reminderMinutesMeta =
+      const VerificationMeta('reminderMinutes');
+  @override
+  late final GeneratedColumn<int> reminderMinutes = GeneratedColumn<int>(
+      'reminder_minutes', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<bool>, String> reminderDays =
+      GeneratedColumn<String>('reminder_days', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue:
+                  const Constant("[true,true,true,true,true,true,true]"))
+          .withConverter<List<bool>>($HabitsTableTable.$converterreminderDays);
+  static const VerificationMeta _nagEnabledMeta =
+      const VerificationMeta('nagEnabled');
+  @override
+  late final GeneratedColumn<bool> nagEnabled = GeneratedColumn<bool>(
+      'nag_enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("nag_enabled" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _nagIntervalMinsMeta =
+      const VerificationMeta('nagIntervalMins');
+  @override
+  late final GeneratedColumn<int> nagIntervalMins = GeneratedColumn<int>(
+      'nag_interval_mins', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(15));
+  static const VerificationMeta _enforceBlockingMeta =
+      const VerificationMeta('enforceBlocking');
+  @override
+  late final GeneratedColumn<bool> enforceBlocking = GeneratedColumn<bool>(
+      'enforce_blocking', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("enforce_blocking" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+      blockedApps = GeneratedColumn<String>('blocked_apps', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: const Constant("[]"))
+          .withConverter<List<String>>($HabitsTableTable.$converterblockedApps);
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -6046,8 +6095,21 @@ class $HabitsTableTable extends HabitsTable
       requiredDuringInsert: false,
       defaultValue: currentDateAndTime);
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, title, description, iconIndex, isArchived, createdAt, updatedAt];
+  List<GeneratedColumn> get $columns => [
+        id,
+        title,
+        description,
+        iconIndex,
+        isArchived,
+        reminderMinutes,
+        reminderDays,
+        nagEnabled,
+        nagIntervalMins,
+        enforceBlocking,
+        blockedApps,
+        createdAt,
+        updatedAt
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -6083,6 +6145,30 @@ class $HabitsTableTable extends HabitsTable
           isArchived.isAcceptableOrUnknown(
               data['is_archived']!, _isArchivedMeta));
     }
+    if (data.containsKey('reminder_minutes')) {
+      context.handle(
+          _reminderMinutesMeta,
+          reminderMinutes.isAcceptableOrUnknown(
+              data['reminder_minutes']!, _reminderMinutesMeta));
+    }
+    if (data.containsKey('nag_enabled')) {
+      context.handle(
+          _nagEnabledMeta,
+          nagEnabled.isAcceptableOrUnknown(
+              data['nag_enabled']!, _nagEnabledMeta));
+    }
+    if (data.containsKey('nag_interval_mins')) {
+      context.handle(
+          _nagIntervalMinsMeta,
+          nagIntervalMins.isAcceptableOrUnknown(
+              data['nag_interval_mins']!, _nagIntervalMinsMeta));
+    }
+    if (data.containsKey('enforce_blocking')) {
+      context.handle(
+          _enforceBlockingMeta,
+          enforceBlocking.isAcceptableOrUnknown(
+              data['enforce_blocking']!, _enforceBlockingMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
@@ -6110,6 +6196,20 @@ class $HabitsTableTable extends HabitsTable
           .read(DriftSqlType.int, data['${effectivePrefix}icon_index'])!,
       isArchived: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_archived'])!,
+      reminderMinutes: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}reminder_minutes']),
+      reminderDays: $HabitsTableTable.$converterreminderDays.fromSql(
+          attachedDatabase.typeMapping.read(
+              DriftSqlType.string, data['${effectivePrefix}reminder_days'])!),
+      nagEnabled: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}nag_enabled'])!,
+      nagIntervalMins: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}nag_interval_mins'])!,
+      enforceBlocking: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}enforce_blocking'])!,
+      blockedApps: $HabitsTableTable.$converterblockedApps.fromSql(
+          attachedDatabase.typeMapping.read(
+              DriftSqlType.string, data['${effectivePrefix}blocked_apps'])!),
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping
@@ -6121,6 +6221,11 @@ class $HabitsTableTable extends HabitsTable
   $HabitsTableTable createAlias(String alias) {
     return $HabitsTableTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<List<bool>, String> $converterreminderDays =
+      const BoolListConverter();
+  static TypeConverter<List<String>, String> $converterblockedApps =
+      const StringListConverter();
 }
 
 class Habit extends DataClass implements Insertable<Habit> {
@@ -6139,6 +6244,24 @@ class Habit extends DataClass implements Insertable<Habit> {
   /// Whether this habit is archived
   final bool isArchived;
 
+  /// Optional daily reminder time as minutes from midnight (0..1439)
+  final int? reminderMinutes;
+
+  /// Days of week (Mon..Sun, 7 booleans) when the reminder & enforcement apply
+  final List<bool> reminderDays;
+
+  /// Whether to keep nudging / showing persistent reminder until checked off
+  final bool nagEnabled;
+
+  /// Re-notification interval in minutes when [nagEnabled] is true
+  final int nagIntervalMins;
+
+  /// Whether to block [blockedApps] once due until checked off today
+  final bool enforceBlocking;
+
+  /// Package names locked when [enforceBlocking] is active for this habit
+  final List<String> blockedApps;
+
   /// Timestamp when the habit was created
   final DateTime createdAt;
 
@@ -6150,6 +6273,12 @@ class Habit extends DataClass implements Insertable<Habit> {
       required this.description,
       required this.iconIndex,
       required this.isArchived,
+      this.reminderMinutes,
+      required this.reminderDays,
+      required this.nagEnabled,
+      required this.nagIntervalMins,
+      required this.enforceBlocking,
+      required this.blockedApps,
       required this.createdAt,
       required this.updatedAt});
   @override
@@ -6160,6 +6289,20 @@ class Habit extends DataClass implements Insertable<Habit> {
     map['description'] = Variable<String>(description);
     map['icon_index'] = Variable<int>(iconIndex);
     map['is_archived'] = Variable<bool>(isArchived);
+    if (!nullToAbsent || reminderMinutes != null) {
+      map['reminder_minutes'] = Variable<int>(reminderMinutes);
+    }
+    {
+      map['reminder_days'] = Variable<String>(
+          $HabitsTableTable.$converterreminderDays.toSql(reminderDays));
+    }
+    map['nag_enabled'] = Variable<bool>(nagEnabled);
+    map['nag_interval_mins'] = Variable<int>(nagIntervalMins);
+    map['enforce_blocking'] = Variable<bool>(enforceBlocking);
+    {
+      map['blocked_apps'] = Variable<String>(
+          $HabitsTableTable.$converterblockedApps.toSql(blockedApps));
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -6172,6 +6315,14 @@ class Habit extends DataClass implements Insertable<Habit> {
       description: Value(description),
       iconIndex: Value(iconIndex),
       isArchived: Value(isArchived),
+      reminderMinutes: reminderMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderMinutes),
+      reminderDays: Value(reminderDays),
+      nagEnabled: Value(nagEnabled),
+      nagIntervalMins: Value(nagIntervalMins),
+      enforceBlocking: Value(enforceBlocking),
+      blockedApps: Value(blockedApps),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -6186,6 +6337,12 @@ class Habit extends DataClass implements Insertable<Habit> {
       description: serializer.fromJson<String>(json['description']),
       iconIndex: serializer.fromJson<int>(json['iconIndex']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
+      reminderMinutes: serializer.fromJson<int?>(json['reminderMinutes']),
+      reminderDays: serializer.fromJson<List<bool>>(json['reminderDays']),
+      nagEnabled: serializer.fromJson<bool>(json['nagEnabled']),
+      nagIntervalMins: serializer.fromJson<int>(json['nagIntervalMins']),
+      enforceBlocking: serializer.fromJson<bool>(json['enforceBlocking']),
+      blockedApps: serializer.fromJson<List<String>>(json['blockedApps']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -6199,6 +6356,12 @@ class Habit extends DataClass implements Insertable<Habit> {
       'description': serializer.toJson<String>(description),
       'iconIndex': serializer.toJson<int>(iconIndex),
       'isArchived': serializer.toJson<bool>(isArchived),
+      'reminderMinutes': serializer.toJson<int?>(reminderMinutes),
+      'reminderDays': serializer.toJson<List<bool>>(reminderDays),
+      'nagEnabled': serializer.toJson<bool>(nagEnabled),
+      'nagIntervalMins': serializer.toJson<int>(nagIntervalMins),
+      'enforceBlocking': serializer.toJson<bool>(enforceBlocking),
+      'blockedApps': serializer.toJson<List<String>>(blockedApps),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -6210,6 +6373,12 @@ class Habit extends DataClass implements Insertable<Habit> {
           String? description,
           int? iconIndex,
           bool? isArchived,
+          Value<int?> reminderMinutes = const Value.absent(),
+          List<bool>? reminderDays,
+          bool? nagEnabled,
+          int? nagIntervalMins,
+          bool? enforceBlocking,
+          List<String>? blockedApps,
           DateTime? createdAt,
           DateTime? updatedAt}) =>
       Habit(
@@ -6218,6 +6387,14 @@ class Habit extends DataClass implements Insertable<Habit> {
         description: description ?? this.description,
         iconIndex: iconIndex ?? this.iconIndex,
         isArchived: isArchived ?? this.isArchived,
+        reminderMinutes: reminderMinutes.present
+            ? reminderMinutes.value
+            : this.reminderMinutes,
+        reminderDays: reminderDays ?? this.reminderDays,
+        nagEnabled: nagEnabled ?? this.nagEnabled,
+        nagIntervalMins: nagIntervalMins ?? this.nagIntervalMins,
+        enforceBlocking: enforceBlocking ?? this.enforceBlocking,
+        blockedApps: blockedApps ?? this.blockedApps,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
       );
@@ -6230,6 +6407,22 @@ class Habit extends DataClass implements Insertable<Habit> {
       iconIndex: data.iconIndex.present ? data.iconIndex.value : this.iconIndex,
       isArchived:
           data.isArchived.present ? data.isArchived.value : this.isArchived,
+      reminderMinutes: data.reminderMinutes.present
+          ? data.reminderMinutes.value
+          : this.reminderMinutes,
+      reminderDays: data.reminderDays.present
+          ? data.reminderDays.value
+          : this.reminderDays,
+      nagEnabled:
+          data.nagEnabled.present ? data.nagEnabled.value : this.nagEnabled,
+      nagIntervalMins: data.nagIntervalMins.present
+          ? data.nagIntervalMins.value
+          : this.nagIntervalMins,
+      enforceBlocking: data.enforceBlocking.present
+          ? data.enforceBlocking.value
+          : this.enforceBlocking,
+      blockedApps:
+          data.blockedApps.present ? data.blockedApps.value : this.blockedApps,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -6243,6 +6436,12 @@ class Habit extends DataClass implements Insertable<Habit> {
           ..write('description: $description, ')
           ..write('iconIndex: $iconIndex, ')
           ..write('isArchived: $isArchived, ')
+          ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('reminderDays: $reminderDays, ')
+          ..write('nagEnabled: $nagEnabled, ')
+          ..write('nagIntervalMins: $nagIntervalMins, ')
+          ..write('enforceBlocking: $enforceBlocking, ')
+          ..write('blockedApps: $blockedApps, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -6251,7 +6450,19 @@ class Habit extends DataClass implements Insertable<Habit> {
 
   @override
   int get hashCode => Object.hash(
-      id, title, description, iconIndex, isArchived, createdAt, updatedAt);
+      id,
+      title,
+      description,
+      iconIndex,
+      isArchived,
+      reminderMinutes,
+      reminderDays,
+      nagEnabled,
+      nagIntervalMins,
+      enforceBlocking,
+      blockedApps,
+      createdAt,
+      updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6261,6 +6472,12 @@ class Habit extends DataClass implements Insertable<Habit> {
           other.description == this.description &&
           other.iconIndex == this.iconIndex &&
           other.isArchived == this.isArchived &&
+          other.reminderMinutes == this.reminderMinutes &&
+          other.reminderDays == this.reminderDays &&
+          other.nagEnabled == this.nagEnabled &&
+          other.nagIntervalMins == this.nagIntervalMins &&
+          other.enforceBlocking == this.enforceBlocking &&
+          other.blockedApps == this.blockedApps &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -6271,6 +6488,12 @@ class HabitsTableCompanion extends UpdateCompanion<Habit> {
   final Value<String> description;
   final Value<int> iconIndex;
   final Value<bool> isArchived;
+  final Value<int?> reminderMinutes;
+  final Value<List<bool>> reminderDays;
+  final Value<bool> nagEnabled;
+  final Value<int> nagIntervalMins;
+  final Value<bool> enforceBlocking;
+  final Value<List<String>> blockedApps;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const HabitsTableCompanion({
@@ -6279,6 +6502,12 @@ class HabitsTableCompanion extends UpdateCompanion<Habit> {
     this.description = const Value.absent(),
     this.iconIndex = const Value.absent(),
     this.isArchived = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
+    this.reminderDays = const Value.absent(),
+    this.nagEnabled = const Value.absent(),
+    this.nagIntervalMins = const Value.absent(),
+    this.enforceBlocking = const Value.absent(),
+    this.blockedApps = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -6288,6 +6517,12 @@ class HabitsTableCompanion extends UpdateCompanion<Habit> {
     this.description = const Value.absent(),
     this.iconIndex = const Value.absent(),
     this.isArchived = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
+    this.reminderDays = const Value.absent(),
+    this.nagEnabled = const Value.absent(),
+    this.nagIntervalMins = const Value.absent(),
+    this.enforceBlocking = const Value.absent(),
+    this.blockedApps = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : title = Value(title);
@@ -6297,6 +6532,12 @@ class HabitsTableCompanion extends UpdateCompanion<Habit> {
     Expression<String>? description,
     Expression<int>? iconIndex,
     Expression<bool>? isArchived,
+    Expression<int>? reminderMinutes,
+    Expression<String>? reminderDays,
+    Expression<bool>? nagEnabled,
+    Expression<int>? nagIntervalMins,
+    Expression<bool>? enforceBlocking,
+    Expression<String>? blockedApps,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -6306,6 +6547,12 @@ class HabitsTableCompanion extends UpdateCompanion<Habit> {
       if (description != null) 'description': description,
       if (iconIndex != null) 'icon_index': iconIndex,
       if (isArchived != null) 'is_archived': isArchived,
+      if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
+      if (reminderDays != null) 'reminder_days': reminderDays,
+      if (nagEnabled != null) 'nag_enabled': nagEnabled,
+      if (nagIntervalMins != null) 'nag_interval_mins': nagIntervalMins,
+      if (enforceBlocking != null) 'enforce_blocking': enforceBlocking,
+      if (blockedApps != null) 'blocked_apps': blockedApps,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -6317,6 +6564,12 @@ class HabitsTableCompanion extends UpdateCompanion<Habit> {
       Value<String>? description,
       Value<int>? iconIndex,
       Value<bool>? isArchived,
+      Value<int?>? reminderMinutes,
+      Value<List<bool>>? reminderDays,
+      Value<bool>? nagEnabled,
+      Value<int>? nagIntervalMins,
+      Value<bool>? enforceBlocking,
+      Value<List<String>>? blockedApps,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt}) {
     return HabitsTableCompanion(
@@ -6325,6 +6578,12 @@ class HabitsTableCompanion extends UpdateCompanion<Habit> {
       description: description ?? this.description,
       iconIndex: iconIndex ?? this.iconIndex,
       isArchived: isArchived ?? this.isArchived,
+      reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+      reminderDays: reminderDays ?? this.reminderDays,
+      nagEnabled: nagEnabled ?? this.nagEnabled,
+      nagIntervalMins: nagIntervalMins ?? this.nagIntervalMins,
+      enforceBlocking: enforceBlocking ?? this.enforceBlocking,
+      blockedApps: blockedApps ?? this.blockedApps,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -6348,6 +6607,26 @@ class HabitsTableCompanion extends UpdateCompanion<Habit> {
     if (isArchived.present) {
       map['is_archived'] = Variable<bool>(isArchived.value);
     }
+    if (reminderMinutes.present) {
+      map['reminder_minutes'] = Variable<int>(reminderMinutes.value);
+    }
+    if (reminderDays.present) {
+      map['reminder_days'] = Variable<String>(
+          $HabitsTableTable.$converterreminderDays.toSql(reminderDays.value));
+    }
+    if (nagEnabled.present) {
+      map['nag_enabled'] = Variable<bool>(nagEnabled.value);
+    }
+    if (nagIntervalMins.present) {
+      map['nag_interval_mins'] = Variable<int>(nagIntervalMins.value);
+    }
+    if (enforceBlocking.present) {
+      map['enforce_blocking'] = Variable<bool>(enforceBlocking.value);
+    }
+    if (blockedApps.present) {
+      map['blocked_apps'] = Variable<String>(
+          $HabitsTableTable.$converterblockedApps.toSql(blockedApps.value));
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -6365,6 +6644,12 @@ class HabitsTableCompanion extends UpdateCompanion<Habit> {
           ..write('description: $description, ')
           ..write('iconIndex: $iconIndex, ')
           ..write('isArchived: $isArchived, ')
+          ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('reminderDays: $reminderDays, ')
+          ..write('nagEnabled: $nagEnabled, ')
+          ..write('nagIntervalMins: $nagIntervalMins, ')
+          ..write('enforceBlocking: $enforceBlocking, ')
+          ..write('blockedApps: $blockedApps, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -6663,6 +6948,47 @@ class $TasksTableTable extends TasksTable
   late final GeneratedColumn<DateTime> dueDate = GeneratedColumn<DateTime>(
       'due_date', aliasedName, true,
       type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _reminderMinutesMeta =
+      const VerificationMeta('reminderMinutes');
+  @override
+  late final GeneratedColumn<int> reminderMinutes = GeneratedColumn<int>(
+      'reminder_minutes', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _nagEnabledMeta =
+      const VerificationMeta('nagEnabled');
+  @override
+  late final GeneratedColumn<bool> nagEnabled = GeneratedColumn<bool>(
+      'nag_enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("nag_enabled" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _nagIntervalMinsMeta =
+      const VerificationMeta('nagIntervalMins');
+  @override
+  late final GeneratedColumn<int> nagIntervalMins = GeneratedColumn<int>(
+      'nag_interval_mins', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(15));
+  static const VerificationMeta _enforceBlockingMeta =
+      const VerificationMeta('enforceBlocking');
+  @override
+  late final GeneratedColumn<bool> enforceBlocking = GeneratedColumn<bool>(
+      'enforce_blocking', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("enforce_blocking" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+      blockedApps = GeneratedColumn<String>('blocked_apps', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: const Constant("[]"))
+          .withConverter<List<String>>($TasksTableTable.$converterblockedApps);
   static const VerificationMeta _completedAtMeta =
       const VerificationMeta('completedAt');
   @override
@@ -6693,6 +7019,11 @@ class $TasksTableTable extends TasksTable
         isCompleted,
         priority,
         dueDate,
+        reminderMinutes,
+        nagEnabled,
+        nagIntervalMins,
+        enforceBlocking,
+        blockedApps,
         completedAt,
         createdAt,
         updatedAt
@@ -6732,6 +7063,30 @@ class $TasksTableTable extends TasksTable
       context.handle(_dueDateMeta,
           dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta));
     }
+    if (data.containsKey('reminder_minutes')) {
+      context.handle(
+          _reminderMinutesMeta,
+          reminderMinutes.isAcceptableOrUnknown(
+              data['reminder_minutes']!, _reminderMinutesMeta));
+    }
+    if (data.containsKey('nag_enabled')) {
+      context.handle(
+          _nagEnabledMeta,
+          nagEnabled.isAcceptableOrUnknown(
+              data['nag_enabled']!, _nagEnabledMeta));
+    }
+    if (data.containsKey('nag_interval_mins')) {
+      context.handle(
+          _nagIntervalMinsMeta,
+          nagIntervalMins.isAcceptableOrUnknown(
+              data['nag_interval_mins']!, _nagIntervalMinsMeta));
+    }
+    if (data.containsKey('enforce_blocking')) {
+      context.handle(
+          _enforceBlockingMeta,
+          enforceBlocking.isAcceptableOrUnknown(
+              data['enforce_blocking']!, _enforceBlockingMeta));
+    }
     if (data.containsKey('completed_at')) {
       context.handle(
           _completedAtMeta,
@@ -6768,6 +7123,17 @@ class $TasksTableTable extends TasksTable
           .read(DriftSqlType.int, data['${effectivePrefix}priority'])!),
       dueDate: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}due_date']),
+      reminderMinutes: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}reminder_minutes']),
+      nagEnabled: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}nag_enabled'])!,
+      nagIntervalMins: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}nag_interval_mins'])!,
+      enforceBlocking: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}enforce_blocking'])!,
+      blockedApps: $TasksTableTable.$converterblockedApps.fromSql(
+          attachedDatabase.typeMapping.read(
+              DriftSqlType.string, data['${effectivePrefix}blocked_apps'])!),
       completedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}completed_at']),
       createdAt: attachedDatabase.typeMapping
@@ -6784,6 +7150,8 @@ class $TasksTableTable extends TasksTable
 
   static JsonTypeConverter2<TaskPriority, int, int> $converterpriority =
       const EnumIndexConverter<TaskPriority>(TaskPriority.values);
+  static TypeConverter<List<String>, String> $converterblockedApps =
+      const StringListConverter();
 }
 
 class TaskItem extends DataClass implements Insertable<TaskItem> {
@@ -6805,6 +7173,21 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
   /// Optional due date for the task
   final DateTime? dueDate;
 
+  /// Optional reminder time as minutes from midnight (0..1439)
+  final int? reminderMinutes;
+
+  /// Whether to keep nudging / showing persistent reminder until completed
+  final bool nagEnabled;
+
+  /// Re-notification interval in minutes when [nagEnabled] is true
+  final int nagIntervalMins;
+
+  /// Whether to block [blockedApps] once due until the task is completed
+  final bool enforceBlocking;
+
+  /// Package names locked when [enforceBlocking] is active for this task
+  final List<String> blockedApps;
+
   /// Timestamp when the task was marked completed
   final DateTime? completedAt;
 
@@ -6820,6 +7203,11 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
       required this.isCompleted,
       required this.priority,
       this.dueDate,
+      this.reminderMinutes,
+      required this.nagEnabled,
+      required this.nagIntervalMins,
+      required this.enforceBlocking,
+      required this.blockedApps,
       this.completedAt,
       required this.createdAt,
       required this.updatedAt});
@@ -6836,6 +7224,16 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
     }
     if (!nullToAbsent || dueDate != null) {
       map['due_date'] = Variable<DateTime>(dueDate);
+    }
+    if (!nullToAbsent || reminderMinutes != null) {
+      map['reminder_minutes'] = Variable<int>(reminderMinutes);
+    }
+    map['nag_enabled'] = Variable<bool>(nagEnabled);
+    map['nag_interval_mins'] = Variable<int>(nagIntervalMins);
+    map['enforce_blocking'] = Variable<bool>(enforceBlocking);
+    {
+      map['blocked_apps'] = Variable<String>(
+          $TasksTableTable.$converterblockedApps.toSql(blockedApps));
     }
     if (!nullToAbsent || completedAt != null) {
       map['completed_at'] = Variable<DateTime>(completedAt);
@@ -6855,6 +7253,13 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
       dueDate: dueDate == null && nullToAbsent
           ? const Value.absent()
           : Value(dueDate),
+      reminderMinutes: reminderMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderMinutes),
+      nagEnabled: Value(nagEnabled),
+      nagIntervalMins: Value(nagIntervalMins),
+      enforceBlocking: Value(enforceBlocking),
+      blockedApps: Value(blockedApps),
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(completedAt),
@@ -6874,6 +7279,11 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
       priority: $TasksTableTable.$converterpriority
           .fromJson(serializer.fromJson<int>(json['priority'])),
       dueDate: serializer.fromJson<DateTime?>(json['dueDate']),
+      reminderMinutes: serializer.fromJson<int?>(json['reminderMinutes']),
+      nagEnabled: serializer.fromJson<bool>(json['nagEnabled']),
+      nagIntervalMins: serializer.fromJson<int>(json['nagIntervalMins']),
+      enforceBlocking: serializer.fromJson<bool>(json['enforceBlocking']),
+      blockedApps: serializer.fromJson<List<String>>(json['blockedApps']),
       completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -6890,6 +7300,11 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
       'priority': serializer
           .toJson<int>($TasksTableTable.$converterpriority.toJson(priority)),
       'dueDate': serializer.toJson<DateTime?>(dueDate),
+      'reminderMinutes': serializer.toJson<int?>(reminderMinutes),
+      'nagEnabled': serializer.toJson<bool>(nagEnabled),
+      'nagIntervalMins': serializer.toJson<int>(nagIntervalMins),
+      'enforceBlocking': serializer.toJson<bool>(enforceBlocking),
+      'blockedApps': serializer.toJson<List<String>>(blockedApps),
       'completedAt': serializer.toJson<DateTime?>(completedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -6903,6 +7318,11 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
           bool? isCompleted,
           TaskPriority? priority,
           Value<DateTime?> dueDate = const Value.absent(),
+          Value<int?> reminderMinutes = const Value.absent(),
+          bool? nagEnabled,
+          int? nagIntervalMins,
+          bool? enforceBlocking,
+          List<String>? blockedApps,
           Value<DateTime?> completedAt = const Value.absent(),
           DateTime? createdAt,
           DateTime? updatedAt}) =>
@@ -6913,6 +7333,13 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
         isCompleted: isCompleted ?? this.isCompleted,
         priority: priority ?? this.priority,
         dueDate: dueDate.present ? dueDate.value : this.dueDate,
+        reminderMinutes: reminderMinutes.present
+            ? reminderMinutes.value
+            : this.reminderMinutes,
+        nagEnabled: nagEnabled ?? this.nagEnabled,
+        nagIntervalMins: nagIntervalMins ?? this.nagIntervalMins,
+        enforceBlocking: enforceBlocking ?? this.enforceBlocking,
+        blockedApps: blockedApps ?? this.blockedApps,
         completedAt: completedAt.present ? completedAt.value : this.completedAt,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
@@ -6927,6 +7354,19 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
           data.isCompleted.present ? data.isCompleted.value : this.isCompleted,
       priority: data.priority.present ? data.priority.value : this.priority,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      reminderMinutes: data.reminderMinutes.present
+          ? data.reminderMinutes.value
+          : this.reminderMinutes,
+      nagEnabled:
+          data.nagEnabled.present ? data.nagEnabled.value : this.nagEnabled,
+      nagIntervalMins: data.nagIntervalMins.present
+          ? data.nagIntervalMins.value
+          : this.nagIntervalMins,
+      enforceBlocking: data.enforceBlocking.present
+          ? data.enforceBlocking.value
+          : this.enforceBlocking,
+      blockedApps:
+          data.blockedApps.present ? data.blockedApps.value : this.blockedApps,
       completedAt:
           data.completedAt.present ? data.completedAt.value : this.completedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -6943,6 +7383,11 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
           ..write('isCompleted: $isCompleted, ')
           ..write('priority: $priority, ')
           ..write('dueDate: $dueDate, ')
+          ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('nagEnabled: $nagEnabled, ')
+          ..write('nagIntervalMins: $nagIntervalMins, ')
+          ..write('enforceBlocking: $enforceBlocking, ')
+          ..write('blockedApps: $blockedApps, ')
           ..write('completedAt: $completedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -6951,8 +7396,21 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
   }
 
   @override
-  int get hashCode => Object.hash(id, title, description, isCompleted, priority,
-      dueDate, completedAt, createdAt, updatedAt);
+  int get hashCode => Object.hash(
+      id,
+      title,
+      description,
+      isCompleted,
+      priority,
+      dueDate,
+      reminderMinutes,
+      nagEnabled,
+      nagIntervalMins,
+      enforceBlocking,
+      blockedApps,
+      completedAt,
+      createdAt,
+      updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6963,6 +7421,11 @@ class TaskItem extends DataClass implements Insertable<TaskItem> {
           other.isCompleted == this.isCompleted &&
           other.priority == this.priority &&
           other.dueDate == this.dueDate &&
+          other.reminderMinutes == this.reminderMinutes &&
+          other.nagEnabled == this.nagEnabled &&
+          other.nagIntervalMins == this.nagIntervalMins &&
+          other.enforceBlocking == this.enforceBlocking &&
+          other.blockedApps == this.blockedApps &&
           other.completedAt == this.completedAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -6975,6 +7438,11 @@ class TasksTableCompanion extends UpdateCompanion<TaskItem> {
   final Value<bool> isCompleted;
   final Value<TaskPriority> priority;
   final Value<DateTime?> dueDate;
+  final Value<int?> reminderMinutes;
+  final Value<bool> nagEnabled;
+  final Value<int> nagIntervalMins;
+  final Value<bool> enforceBlocking;
+  final Value<List<String>> blockedApps;
   final Value<DateTime?> completedAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -6985,6 +7453,11 @@ class TasksTableCompanion extends UpdateCompanion<TaskItem> {
     this.isCompleted = const Value.absent(),
     this.priority = const Value.absent(),
     this.dueDate = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
+    this.nagEnabled = const Value.absent(),
+    this.nagIntervalMins = const Value.absent(),
+    this.enforceBlocking = const Value.absent(),
+    this.blockedApps = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -6996,6 +7469,11 @@ class TasksTableCompanion extends UpdateCompanion<TaskItem> {
     this.isCompleted = const Value.absent(),
     this.priority = const Value.absent(),
     this.dueDate = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
+    this.nagEnabled = const Value.absent(),
+    this.nagIntervalMins = const Value.absent(),
+    this.enforceBlocking = const Value.absent(),
+    this.blockedApps = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -7007,6 +7485,11 @@ class TasksTableCompanion extends UpdateCompanion<TaskItem> {
     Expression<bool>? isCompleted,
     Expression<int>? priority,
     Expression<DateTime>? dueDate,
+    Expression<int>? reminderMinutes,
+    Expression<bool>? nagEnabled,
+    Expression<int>? nagIntervalMins,
+    Expression<bool>? enforceBlocking,
+    Expression<String>? blockedApps,
     Expression<DateTime>? completedAt,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -7018,6 +7501,11 @@ class TasksTableCompanion extends UpdateCompanion<TaskItem> {
       if (isCompleted != null) 'is_completed': isCompleted,
       if (priority != null) 'priority': priority,
       if (dueDate != null) 'due_date': dueDate,
+      if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
+      if (nagEnabled != null) 'nag_enabled': nagEnabled,
+      if (nagIntervalMins != null) 'nag_interval_mins': nagIntervalMins,
+      if (enforceBlocking != null) 'enforce_blocking': enforceBlocking,
+      if (blockedApps != null) 'blocked_apps': blockedApps,
       if (completedAt != null) 'completed_at': completedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -7031,6 +7519,11 @@ class TasksTableCompanion extends UpdateCompanion<TaskItem> {
       Value<bool>? isCompleted,
       Value<TaskPriority>? priority,
       Value<DateTime?>? dueDate,
+      Value<int?>? reminderMinutes,
+      Value<bool>? nagEnabled,
+      Value<int>? nagIntervalMins,
+      Value<bool>? enforceBlocking,
+      Value<List<String>>? blockedApps,
       Value<DateTime?>? completedAt,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt}) {
@@ -7041,6 +7534,11 @@ class TasksTableCompanion extends UpdateCompanion<TaskItem> {
       isCompleted: isCompleted ?? this.isCompleted,
       priority: priority ?? this.priority,
       dueDate: dueDate ?? this.dueDate,
+      reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+      nagEnabled: nagEnabled ?? this.nagEnabled,
+      nagIntervalMins: nagIntervalMins ?? this.nagIntervalMins,
+      enforceBlocking: enforceBlocking ?? this.enforceBlocking,
+      blockedApps: blockedApps ?? this.blockedApps,
       completedAt: completedAt ?? this.completedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -7069,6 +7567,22 @@ class TasksTableCompanion extends UpdateCompanion<TaskItem> {
     if (dueDate.present) {
       map['due_date'] = Variable<DateTime>(dueDate.value);
     }
+    if (reminderMinutes.present) {
+      map['reminder_minutes'] = Variable<int>(reminderMinutes.value);
+    }
+    if (nagEnabled.present) {
+      map['nag_enabled'] = Variable<bool>(nagEnabled.value);
+    }
+    if (nagIntervalMins.present) {
+      map['nag_interval_mins'] = Variable<int>(nagIntervalMins.value);
+    }
+    if (enforceBlocking.present) {
+      map['enforce_blocking'] = Variable<bool>(enforceBlocking.value);
+    }
+    if (blockedApps.present) {
+      map['blocked_apps'] = Variable<String>(
+          $TasksTableTable.$converterblockedApps.toSql(blockedApps.value));
+    }
     if (completedAt.present) {
       map['completed_at'] = Variable<DateTime>(completedAt.value);
     }
@@ -7090,6 +7604,11 @@ class TasksTableCompanion extends UpdateCompanion<TaskItem> {
           ..write('isCompleted: $isCompleted, ')
           ..write('priority: $priority, ')
           ..write('dueDate: $dueDate, ')
+          ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('nagEnabled: $nagEnabled, ')
+          ..write('nagIntervalMins: $nagIntervalMins, ')
+          ..write('enforceBlocking: $enforceBlocking, ')
+          ..write('blockedApps: $blockedApps, ')
           ..write('completedAt: $completedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -10548,6 +11067,12 @@ typedef $$HabitsTableTableCreateCompanionBuilder = HabitsTableCompanion
   Value<String> description,
   Value<int> iconIndex,
   Value<bool> isArchived,
+  Value<int?> reminderMinutes,
+  Value<List<bool>> reminderDays,
+  Value<bool> nagEnabled,
+  Value<int> nagIntervalMins,
+  Value<bool> enforceBlocking,
+  Value<List<String>> blockedApps,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
 });
@@ -10558,6 +11083,12 @@ typedef $$HabitsTableTableUpdateCompanionBuilder = HabitsTableCompanion
   Value<String> description,
   Value<int> iconIndex,
   Value<bool> isArchived,
+  Value<int?> reminderMinutes,
+  Value<List<bool>> reminderDays,
+  Value<bool> nagEnabled,
+  Value<int> nagIntervalMins,
+  Value<bool> enforceBlocking,
+  Value<List<String>> blockedApps,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
 });
@@ -10605,6 +11136,31 @@ class $$HabitsTableTableFilterComposer
 
   ColumnFilters<bool> get isArchived => $composableBuilder(
       column: $table.isArchived, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get reminderMinutes => $composableBuilder(
+      column: $table.reminderMinutes,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<List<bool>, List<bool>, String>
+      get reminderDays => $composableBuilder(
+          column: $table.reminderDays,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<bool> get nagEnabled => $composableBuilder(
+      column: $table.nagEnabled, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get nagIntervalMins => $composableBuilder(
+      column: $table.nagIntervalMins,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get enforceBlocking => $composableBuilder(
+      column: $table.enforceBlocking,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+      get blockedApps => $composableBuilder(
+          column: $table.blockedApps,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -10658,6 +11214,28 @@ class $$HabitsTableTableOrderingComposer
   ColumnOrderings<bool> get isArchived => $composableBuilder(
       column: $table.isArchived, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get reminderMinutes => $composableBuilder(
+      column: $table.reminderMinutes,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reminderDays => $composableBuilder(
+      column: $table.reminderDays,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get nagEnabled => $composableBuilder(
+      column: $table.nagEnabled, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get nagIntervalMins => $composableBuilder(
+      column: $table.nagIntervalMins,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get enforceBlocking => $composableBuilder(
+      column: $table.enforceBlocking,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get blockedApps => $composableBuilder(
+      column: $table.blockedApps, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -10688,6 +11266,26 @@ class $$HabitsTableTableAnnotationComposer
 
   GeneratedColumn<bool> get isArchived => $composableBuilder(
       column: $table.isArchived, builder: (column) => column);
+
+  GeneratedColumn<int> get reminderMinutes => $composableBuilder(
+      column: $table.reminderMinutes, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<bool>, String> get reminderDays =>
+      $composableBuilder(
+          column: $table.reminderDays, builder: (column) => column);
+
+  GeneratedColumn<bool> get nagEnabled => $composableBuilder(
+      column: $table.nagEnabled, builder: (column) => column);
+
+  GeneratedColumn<int> get nagIntervalMins => $composableBuilder(
+      column: $table.nagIntervalMins, builder: (column) => column);
+
+  GeneratedColumn<bool> get enforceBlocking => $composableBuilder(
+      column: $table.enforceBlocking, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get blockedApps =>
+      $composableBuilder(
+          column: $table.blockedApps, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -10745,6 +11343,12 @@ class $$HabitsTableTableTableManager extends RootTableManager<
             Value<String> description = const Value.absent(),
             Value<int> iconIndex = const Value.absent(),
             Value<bool> isArchived = const Value.absent(),
+            Value<int?> reminderMinutes = const Value.absent(),
+            Value<List<bool>> reminderDays = const Value.absent(),
+            Value<bool> nagEnabled = const Value.absent(),
+            Value<int> nagIntervalMins = const Value.absent(),
+            Value<bool> enforceBlocking = const Value.absent(),
+            Value<List<String>> blockedApps = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
           }) =>
@@ -10754,6 +11358,12 @@ class $$HabitsTableTableTableManager extends RootTableManager<
             description: description,
             iconIndex: iconIndex,
             isArchived: isArchived,
+            reminderMinutes: reminderMinutes,
+            reminderDays: reminderDays,
+            nagEnabled: nagEnabled,
+            nagIntervalMins: nagIntervalMins,
+            enforceBlocking: enforceBlocking,
+            blockedApps: blockedApps,
             createdAt: createdAt,
             updatedAt: updatedAt,
           ),
@@ -10763,6 +11373,12 @@ class $$HabitsTableTableTableManager extends RootTableManager<
             Value<String> description = const Value.absent(),
             Value<int> iconIndex = const Value.absent(),
             Value<bool> isArchived = const Value.absent(),
+            Value<int?> reminderMinutes = const Value.absent(),
+            Value<List<bool>> reminderDays = const Value.absent(),
+            Value<bool> nagEnabled = const Value.absent(),
+            Value<int> nagIntervalMins = const Value.absent(),
+            Value<bool> enforceBlocking = const Value.absent(),
+            Value<List<String>> blockedApps = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
           }) =>
@@ -10772,6 +11388,12 @@ class $$HabitsTableTableTableManager extends RootTableManager<
             description: description,
             iconIndex: iconIndex,
             isArchived: isArchived,
+            reminderMinutes: reminderMinutes,
+            reminderDays: reminderDays,
+            nagEnabled: nagEnabled,
+            nagIntervalMins: nagIntervalMins,
+            enforceBlocking: enforceBlocking,
+            blockedApps: blockedApps,
             createdAt: createdAt,
             updatedAt: updatedAt,
           ),
@@ -11076,6 +11698,11 @@ typedef $$TasksTableTableCreateCompanionBuilder = TasksTableCompanion Function({
   Value<bool> isCompleted,
   Value<TaskPriority> priority,
   Value<DateTime?> dueDate,
+  Value<int?> reminderMinutes,
+  Value<bool> nagEnabled,
+  Value<int> nagIntervalMins,
+  Value<bool> enforceBlocking,
+  Value<List<String>> blockedApps,
   Value<DateTime?> completedAt,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -11087,6 +11714,11 @@ typedef $$TasksTableTableUpdateCompanionBuilder = TasksTableCompanion Function({
   Value<bool> isCompleted,
   Value<TaskPriority> priority,
   Value<DateTime?> dueDate,
+  Value<int?> reminderMinutes,
+  Value<bool> nagEnabled,
+  Value<int> nagIntervalMins,
+  Value<bool> enforceBlocking,
+  Value<List<String>> blockedApps,
   Value<DateTime?> completedAt,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -11120,6 +11752,26 @@ class $$TasksTableTableFilterComposer
 
   ColumnFilters<DateTime> get dueDate => $composableBuilder(
       column: $table.dueDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get reminderMinutes => $composableBuilder(
+      column: $table.reminderMinutes,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get nagEnabled => $composableBuilder(
+      column: $table.nagEnabled, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get nagIntervalMins => $composableBuilder(
+      column: $table.nagIntervalMins,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get enforceBlocking => $composableBuilder(
+      column: $table.enforceBlocking,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+      get blockedApps => $composableBuilder(
+          column: $table.blockedApps,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
 
   ColumnFilters<DateTime> get completedAt => $composableBuilder(
       column: $table.completedAt, builder: (column) => ColumnFilters(column));
@@ -11158,6 +11810,24 @@ class $$TasksTableTableOrderingComposer
   ColumnOrderings<DateTime> get dueDate => $composableBuilder(
       column: $table.dueDate, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get reminderMinutes => $composableBuilder(
+      column: $table.reminderMinutes,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get nagEnabled => $composableBuilder(
+      column: $table.nagEnabled, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get nagIntervalMins => $composableBuilder(
+      column: $table.nagIntervalMins,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get enforceBlocking => $composableBuilder(
+      column: $table.enforceBlocking,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get blockedApps => $composableBuilder(
+      column: $table.blockedApps, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get completedAt => $composableBuilder(
       column: $table.completedAt, builder: (column) => ColumnOrderings(column));
 
@@ -11194,6 +11864,22 @@ class $$TasksTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get dueDate =>
       $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<int> get reminderMinutes => $composableBuilder(
+      column: $table.reminderMinutes, builder: (column) => column);
+
+  GeneratedColumn<bool> get nagEnabled => $composableBuilder(
+      column: $table.nagEnabled, builder: (column) => column);
+
+  GeneratedColumn<int> get nagIntervalMins => $composableBuilder(
+      column: $table.nagIntervalMins, builder: (column) => column);
+
+  GeneratedColumn<bool> get enforceBlocking => $composableBuilder(
+      column: $table.enforceBlocking, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get blockedApps =>
+      $composableBuilder(
+          column: $table.blockedApps, builder: (column) => column);
 
   GeneratedColumn<DateTime> get completedAt => $composableBuilder(
       column: $table.completedAt, builder: (column) => column);
@@ -11234,6 +11920,11 @@ class $$TasksTableTableTableManager extends RootTableManager<
             Value<bool> isCompleted = const Value.absent(),
             Value<TaskPriority> priority = const Value.absent(),
             Value<DateTime?> dueDate = const Value.absent(),
+            Value<int?> reminderMinutes = const Value.absent(),
+            Value<bool> nagEnabled = const Value.absent(),
+            Value<int> nagIntervalMins = const Value.absent(),
+            Value<bool> enforceBlocking = const Value.absent(),
+            Value<List<String>> blockedApps = const Value.absent(),
             Value<DateTime?> completedAt = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
@@ -11245,6 +11936,11 @@ class $$TasksTableTableTableManager extends RootTableManager<
             isCompleted: isCompleted,
             priority: priority,
             dueDate: dueDate,
+            reminderMinutes: reminderMinutes,
+            nagEnabled: nagEnabled,
+            nagIntervalMins: nagIntervalMins,
+            enforceBlocking: enforceBlocking,
+            blockedApps: blockedApps,
             completedAt: completedAt,
             createdAt: createdAt,
             updatedAt: updatedAt,
@@ -11256,6 +11952,11 @@ class $$TasksTableTableTableManager extends RootTableManager<
             Value<bool> isCompleted = const Value.absent(),
             Value<TaskPriority> priority = const Value.absent(),
             Value<DateTime?> dueDate = const Value.absent(),
+            Value<int?> reminderMinutes = const Value.absent(),
+            Value<bool> nagEnabled = const Value.absent(),
+            Value<int> nagIntervalMins = const Value.absent(),
+            Value<bool> enforceBlocking = const Value.absent(),
+            Value<List<String>> blockedApps = const Value.absent(),
             Value<DateTime?> completedAt = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
@@ -11267,6 +11968,11 @@ class $$TasksTableTableTableManager extends RootTableManager<
             isCompleted: isCompleted,
             priority: priority,
             dueDate: dueDate,
+            reminderMinutes: reminderMinutes,
+            nagEnabled: nagEnabled,
+            nagIntervalMins: nagIntervalMins,
+            enforceBlocking: enforceBlocking,
+            blockedApps: blockedApps,
             completedAt: completedAt,
             createdAt: createdAt,
             updatedAt: updatedAt,

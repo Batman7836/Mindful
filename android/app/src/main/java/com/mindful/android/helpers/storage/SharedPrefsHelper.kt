@@ -33,6 +33,7 @@ object SharedPrefsHelper {
     private const val PREF_KEY_SHORTS_SCREEN_TIME = "shortsScreenTime"
     private const val PREF_KEY_DND_WAKE_LOCK = "dndWakeLock"
     private const val PREF_KEY_EXCLUDED_APPS = "excludedApps"
+    private const val PREF_KEY_PRODUCTIVITY_SCHEDULES = "productivitySchedules"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -243,5 +244,14 @@ object SharedPrefsHelper {
     fun clearCrashLogs(context: Context) {
         checkAndInitializeCrashLogPrefs(context)
         mCrashLogPrefs!!.edit().putString(PREF_KEY_CRASH_LOGS, "[]").apply()
+    }
+
+    fun getSetProductivitySchedulesJson(context: Context, json: String?): String {
+        checkAndInitializeUniquePrefs(context)
+        if (json == null) {
+            return mUniquePrefs!!.getString(PREF_KEY_PRODUCTIVITY_SCHEDULES, "{}") ?: "{}"
+        }
+        mUniquePrefs!!.edit().putString(PREF_KEY_PRODUCTIVITY_SCHEDULES, json).apply()
+        return json
     }
 }

@@ -11,6 +11,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/enums/task_priority.dart';
@@ -24,6 +25,7 @@ import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/dialogs/confirmation_dialog.dart';
 import 'package:mindful/ui/screens/productivity/tasks/task_editor_sheet.dart';
+import 'package:mindful/ui/screens/productivity/widgets/productivity_enforcement_controls.dart';
 
 class TaskCard extends ConsumerWidget {
   const TaskCard({
@@ -85,6 +87,7 @@ class TaskCard extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final priorityColor = _priorityColor(colorScheme);
     final dueMeta = task.dueDate != null ? _dueDateMeta(context) : null;
+    final hasEnforcement = task.enforceBlocking && task.blockedApps.isNotEmpty;
 
     return DefaultSlideToRemove(
       key: ValueKey("task.slide.${task.id}"),
@@ -129,21 +132,46 @@ class TaskCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  /// Title
-                  Text(
-                    task.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: task.isCompleted
-                          ? Theme.of(context).disabledColor
-                          : null,
-                      decoration: task.isCompleted
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
+                  /// Title row + quick Focus shortcut
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          task.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: task.isCompleted
+                                ? Theme.of(context).disabledColor
+                                : null,
+                            decoration: task.isCompleted
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                          ),
+                        ),
+                      ),
+                      if (!task.isCompleted)
+                        IconButton(
+                          tooltip:
+                              context.locale.productivity_focus_action_tooltip,
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
+                          ),
+                          onPressed: () => Navigator.of(context)
+                              .pushNamed(AppRoutes.focusModePath),
+                          icon: Icon(
+                            FluentIcons.target_arrow_20_regular,
+                            size: 18,
+                            color: colorScheme.primary,
+                          ),
+                        ),
+                    ],
                   ),
 
                   /// Optional description
@@ -160,7 +188,7 @@ class TaskCard extends ConsumerWidget {
 
                   8.vBox,
 
-                  /// Priority & Due Date badges
+                  /// Priority, Due Date, Reminder, Nudge & App-Lock badges
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
@@ -179,6 +207,36 @@ class TaskCard extends ConsumerWidget {
                           color: dueMeta.$2
                               ? colorScheme.error
                               : colorScheme.onSurfaceVariant,
+                        ),
+                      if (task.reminderMinutes != null)
+                        _MetaPill(
+                          icon: FluentIcons.clock_20_regular,
+                          label: formatMinutesOfDay(
+                            context,
+                            task.reminderMinutes!,
+                          ),
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      if (task.reminderMinutes != null && task.nagEnabled)
+                        _MetaPill(
+                          icon: FluentIcons.alert_urgent_20_regular,
+                          label: context.locale
+                              .productivity_nag_badge(task.nagIntervalMins),
+                          color: task.isCompleted
+                              ? Theme.of(context).disabledColor
+                              : colorScheme.primary,
+                        ),
+                      if (hasEnforcement)
+                        _MetaPill(
+                          icon: task.isCompleted
+                              ? FluentIcons.lock_open_20_regular
+                              : FluentIcons.lock_closed_20_filled,
+                          label: context.locale.productivity_locked_apps_badge(
+                            task.blockedApps.length,
+                          ),
+                          color: task.isCompleted
+                              ? Theme.of(context).disabledColor
+                              : colorScheme.error,
                         ),
                     ],
                   ),

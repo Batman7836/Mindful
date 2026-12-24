@@ -99,8 +99,24 @@ object OverlayBuilder {
         appNameTxt.text = appName
         appIconImg.setImageDrawable(appIcon)
 
-        // Emergency button (Visible only if limit is exhausted)
-        if (state.screenTimeUsed >= state.screenTimeLimit) {
+        // Emergency / Open in Mindful button
+        if (state.type == RestrictionType.PRODUCTIVITY) {
+            val openBtn = sheetView.findViewById<Button>(R.id.overlay_sheet_btn_emergency)
+            openBtn.visibility = View.VISIBLE
+            openBtn.text = context.getString(R.string.app_paused_overlay_button_open_productivity)
+            openBtn.setOnClickListener {
+                ThreadUtils.runOnMainThread {
+                    val targetRoute = state.productivityRoute ?: "/habits"
+                    context.applicationContext.startActivity(
+                        AppUtils.getIntentForMindfulUri(
+                            context,
+                            "com.mindful.android://open$targetRoute"
+                        )
+                    )
+                    dismissOverlay.invoke()
+                }
+            }
+        } else if (state.screenTimeUsed >= state.screenTimeLimit) {
             val emergencyBtn = sheetView.findViewById<Button>(R.id.overlay_sheet_btn_emergency)
             emergencyBtn.visibility = View.VISIBLE
             emergencyBtn.setOnClickListener {
@@ -130,6 +146,7 @@ object OverlayBuilder {
                 RestrictionType.APP_ACTIVE_PERIOD -> R.string.app_paused_restriction_app_active_period
                 RestrictionType.GROUP_TIMER -> R.string.app_paused_restriction_group_timer
                 RestrictionType.GROUP_ACTIVE_PERIOD -> R.string.app_paused_restriction_group_active_period
+                RestrictionType.PRODUCTIVITY -> R.string.app_paused_restriction_productivity
             }
         )
 
@@ -258,6 +275,12 @@ object OverlayBuilder {
                 context.getString(
                     R.string.app_paused_reason_group_active_period_over,
                     state.groupName
+                )
+
+            RestrictionType.PRODUCTIVITY ->
+                context.getString(
+                    R.string.app_paused_reason_productivity,
+                    state.productivityLabel ?: ""
                 )
         }
     }

@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.core.database.sqlite.transaction
 import com.mindful.android.models.Notification
 import java.io.File
+import java.util.Calendar
 
 
 object DriftDbHelper {
@@ -142,6 +143,125 @@ object DriftDbHelper {
             Log.e(TAG, "markNotificationsAsRead: Error marking notifications as read", e)
         } finally {
             db?.close()
+        }
+    }
+
+    // ================================ PRODUCTIVITY API =================================
+
+    private fun todayStartEpochSec(): Long {
+        val cal = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        return cal.timeInMillis / 1000L
+    }
+
+    @Synchronized
+    fun isHabitCompletedToday(context: Context, habitId: Int): Boolean {
+        val db = openDatabase(context) ?: return false
+        val todayStart = todayStartEpochSec()
+        val tomorrowStart = todayStart + 86400L
+        return try {
+            db.query(
+                "habit_logs_table",
+                arrayOf("habit_id"),
+                "habit_id = ? AND date >= ? AND date < ?",
+                arrayOf(habitId.toString(), todayStart.toString(), tomorrowStart.toString()),
+                null,
+                null,
+                null,
+                "1"
+            ).use { cursor ->
+                cursor.moveToFirst()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "isHabitCompletedToday: Error checking habit $habitId", e)
+            false
+        } finally {
+            db.close()
+        }
+    }
+
+    @Synchronized
+    fun markHabitDoneToday(context: Context, habitId: Int): Boolean {
+        val db = openDatabase(context) ?: return false
+        val todayStart = todayStartEpochSec()
+        val nowSec = System.currentTimeMillis() / 1000L
+        return try {
+            db.transaction {
+                val values = ContentValues().apply {
+                    put("habit_id", habitId)
+                    put("date", todayStart)
+                    put("completed_at", nowSec)
+                }
+                insertWithOnConflict(
+                    "habit_logs_table",
+                    null,
+                    values,
+                    SQLiteDatabase.CONFLICT_REPLACE
+                )
+            }
+            Log.d(TAG, "markHabitDoneToday: Marked habit $habitId done for $todayStart")
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "markHabitDoneToday: Failed for habit $habitId", e)
+            false
+        } finally {
+            db.close()
+        }
+    }
+
+    @Synchronized
+    fun isTaskCompleted(context: Context, taskId: Int): Boolean {
+        val db = openDatabase(context) ?: return false
+        return try {
+            db.query(
+                "tasks_table",
+                arrayOf("is_completed"),
+                "id = ?",
+                arrayOf(taskId.toString()),
+                null,
+                null,
+                null,
+                "1"
+            ).use { cursor ->
+                if (cursor.moveToFirst()) cursor.getInt(0) == 1 else true
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "isTaskCompleted: Error checking task $taskId", e)
+            false
+        } finally {
+            db.close()
+        }
+    }
+
+    @Synchronized
+    fun markTaskCompleted(context: Context, taskId: Int): Boolean {
+        val db = openDatabase(context) ?: return false
+        val nowSec = System.currentTimeMillis() / 1000L
+        return try {
+            db.transaction {
+                val values = ContentValues().apply {
+                    put("is_completed", 1)
+                    put("completed_at", nowSec)
+                    put("updated_at", nowSec)
+                }
+                update(
+                    "tasks_table",
+                    values,
+                    "id = ?",
+                    arrayOf(taskId.toString())
+                )
+            }
+            Log.d(TAG, "markTaskCompleted: Marked task $taskId completed")
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "markTaskCompleted: Failed for task $taskId", e)
+            false
+        } finally {
+            db.close()
         }
     }
 

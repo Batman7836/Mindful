@@ -8,12 +8,13 @@
  *
  */
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/database/daos/productivity_dao.dart';
 import 'package:mindful/core/extensions/ext_date_time.dart';
 import 'package:mindful/core/services/drift_db_service.dart';
+import 'package:mindful/core/services/productivity_sync_service.dart';
 
 @immutable
 class HabitsState {
@@ -111,12 +112,27 @@ final habitsProvider = StateNotifierProvider<HabitsNotifier, HabitsState>(
   (ref) => HabitsNotifier(),
 );
 
-class HabitsNotifier extends StateNotifier<HabitsState> {
+class HabitsNotifier extends StateNotifier<HabitsState>
+    with WidgetsBindingObserver {
   late final ProductivityDao _dao;
 
   HabitsNotifier() : super(const HabitsState()) {
     _dao = DriftDbService.instance.driftDb.productivityDao;
+    WidgetsBinding.instance.addObserver(this);
     refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      refresh();
+    }
   }
 
   Future<void> refresh() async {
@@ -140,13 +156,26 @@ class HabitsNotifier extends StateNotifier<HabitsState> {
     required String title,
     String description = "",
     int iconIndex = 0,
+    int? reminderMinutes,
+    List<bool> reminderDays = const [true, true, true, true, true, true, true],
+    bool nagEnabled = false,
+    int nagIntervalMins = 15,
+    bool enforceBlocking = false,
+    List<String> blockedApps = const [],
   }) async {
     final created = await _dao.insertHabit(
       title: title.trim(),
       description: description.trim(),
       iconIndex: iconIndex,
+      reminderMinutes: reminderMinutes,
+      reminderDays: reminderDays,
+      nagEnabled: nagEnabled,
+      nagIntervalMins: nagIntervalMins,
+      enforceBlocking: enforceBlocking,
+      blockedApps: blockedApps,
     );
     await refresh();
+    await ProductivitySyncService.syncToNative();
     return created;
   }
 
@@ -158,16 +187,19 @@ class HabitsNotifier extends StateNotifier<HabitsState> {
       ),
     );
     await refresh();
+    await ProductivitySyncService.syncToNative();
   }
 
   Future<void> setArchived(int id, bool isArchived) async {
     await _dao.setHabitArchived(id, isArchived);
     await refresh();
+    await ProductivitySyncService.syncToNative();
   }
 
   Future<void> deleteHabit(int id) async {
     await _dao.deleteHabit(id);
     await refresh();
+    await ProductivitySyncService.syncToNative();
   }
 
   Future<bool> toggleCompletion(int habitId, {DateTime? date}) async {
@@ -191,6 +223,7 @@ class HabitsNotifier extends StateNotifier<HabitsState> {
     }
 
     state = state.copyWith(completedDatesByHabit: updatedMap);
+    await ProductivitySyncService.syncToNative();
     return isNowCompleted;
   }
 }
