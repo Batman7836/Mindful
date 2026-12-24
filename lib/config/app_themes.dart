@@ -47,6 +47,11 @@ class AppTheme {
     'Yellow': Colors.yellow,
   };
 
+  static SkeletonizerConfigData skeletonizerConfig({required bool isDark}) =>
+      isDark
+          ? SkeletonizerConfigData.dark(effect: _kShimmerEffect)
+          : SkeletonizerConfigData(effect: _kShimmerEffect);
+
   static ThemeData darkTheme({Color? seedColor, required bool isAmoled}) =>
       ThemeData.from(
         useMaterial3: true,
@@ -58,7 +63,6 @@ class AppTheme {
       ).copyWith(
         pageTransitionsTheme: _kPageTransitionTheme,
         scaffoldBackgroundColor: isAmoled ? Colors.black : null,
-        extensions: [SkeletonizerConfigData.dark(effect: _kShimmerEffect)],
       );
 
   static ThemeData lightTheme({Color? seedColor}) => ThemeData.from(
@@ -69,6 +73,5 @@ class AppTheme {
         ),
       ).copyWith(
         pageTransitionsTheme: _kPageTransitionTheme,
-        extensions: [SkeletonizerConfigData(effect: _kShimmerEffect)],
       );
 }
