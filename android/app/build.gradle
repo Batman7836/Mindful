@@ -65,6 +65,7 @@ android {
                 debugSymbolLevel 'full'
             }
             resValue "string", "app_name", "Mindful"
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig System.getenv("KEYSTORE_FILE") != null ? signingConfigs.release : signingConfigs.debug
 
             // If you see "SigningConfig 'release' is missing required property 'storeFile'",  
