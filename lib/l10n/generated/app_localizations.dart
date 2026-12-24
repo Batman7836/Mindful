@@ -2690,6 +2690,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More details'**
   String get more_details_button;
+
+  /// No description provided for @productivity_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity'**
+  String get productivity_heading;
+
+  /// No description provided for @habits_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get habits_tile_title;
+
+  /// No description provided for @habits_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build better habits and track them.'**
+  String get habits_tile_subtitle;
+
+  /// No description provided for @tasks_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks and todos'**
+  String get tasks_tile_title;
+
+  /// No description provided for @tasks_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your future with tasks and todos.'**
+  String get tasks_tile_subtitle;
+
+  /// No description provided for @notes_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and lists'**
+  String get notes_tile_title;
+
+  /// No description provided for @notes_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture thoughts, checklists, or ideas.'**
+  String get notes_tile_subtitle;
+
+  /// No description provided for @coming_soon_snack_alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon...'**
+  String get coming_soon_snack_alert;
+
+  /// No description provided for @habits_tab_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get habits_tab_title;
+
+  /// No description provided for @habits_tab_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Build positive routines by checking off your habits daily and keeping your streaks alive.'**
+  String get habits_tab_info;
+
+  /// No description provided for @habits_active_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Active habits'**
+  String get habits_active_heading;
+
+  /// No description provided for @habits_archived_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get habits_archived_heading;
+
+  /// No description provided for @habits_empty_list_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits yet. Tap \'New habit\' to start building a routine.'**
+  String get habits_empty_list_hint;
+
+  /// No description provided for @habits_today_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} completed today'**
+  String habits_today_progress(int completed, int total);
+
+  /// No description provided for @habits_new_fab_button.
+  ///
+  /// In en, this message translates to:
+  /// **'New habit'**
+  String get habits_new_fab_button;
+
+  /// No description provided for @habits_create_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New habit'**
+  String get habits_create_dialog_title;
+
+  /// No description provided for @habits_edit_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit habit'**
+  String get habits_edit_dialog_title;
+
+  /// No description provided for @habits_title_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit name'**
+  String get habits_title_hint;
+
+  /// No description provided for @habits_description_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Description or cue (optional)'**
+  String get habits_description_hint;
+
+  /// No description provided for @habits_icon_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get habits_icon_label;
+
+  /// No description provided for @habits_streak_current.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d streak'**
+  String habits_streak_current(int count);
+
+  /// No description provided for @habits_streak_best.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {count}d'**
+  String habits_streak_best(int count);
+
+  /// No description provided for @habits_total_checkins.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} total'**
+  String habits_total_checkins(int count);
+
+  /// No description provided for @habits_archive_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get habits_archive_action;
+
+  /// No description provided for @habits_unarchive_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get habits_unarchive_action;
+
+  /// No description provided for @habits_delete_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete habit'**
+  String get habits_delete_dialog_title;
+
+  /// No description provided for @habits_delete_dialog_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this habit and its check-off history?'**
+  String get habits_delete_dialog_info;
+
+  /// No description provided for @habits_empty_title_alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a habit name.'**
+  String get habits_empty_title_alert;
+
+  /// No description provided for @habits_save_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get habits_save_button;
+
+  /// No description provided for @habits_show_archived_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived ({count})'**
+  String habits_show_archived_button(int count);
+
+  /// No description provided for @habits_done_today_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get habits_done_today_label;
 }
 
 class _AppLocalizationsDelegate

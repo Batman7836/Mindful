@@ -1523,4 +1523,110 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get more_details_button => 'More details';
+
+  @override
+  String get productivity_heading => 'Productivity';
+
+  @override
+  String get habits_tile_title => 'Habits';
+
+  @override
+  String get habits_tile_subtitle => 'Build better habits and track them.';
+
+  @override
+  String get tasks_tile_title => 'Tasks and todos';
+
+  @override
+  String get tasks_tile_subtitle => 'Plan your future with tasks and todos.';
+
+  @override
+  String get notes_tile_title => 'Notes and lists';
+
+  @override
+  String get notes_tile_subtitle => 'Capture thoughts, checklists, or ideas.';
+
+  @override
+  String get coming_soon_snack_alert => 'Coming soon...';
+
+  @override
+  String get habits_tab_title => 'Habits';
+
+  @override
+  String get habits_tab_info =>
+      'Build positive routines by checking off your habits daily and keeping your streaks alive.';
+
+  @override
+  String get habits_active_heading => 'Active habits';
+
+  @override
+  String get habits_archived_heading => 'Archived';
+
+  @override
+  String get habits_empty_list_hint =>
+      'No habits yet. Tap \'New habit\' to start building a routine.';
+
+  @override
+  String habits_today_progress(int completed, int total) {
+    return '$completed of $total completed today';
+  }
+
+  @override
+  String get habits_new_fab_button => 'New habit';
+
+  @override
+  String get habits_create_dialog_title => 'New habit';
+
+  @override
+  String get habits_edit_dialog_title => 'Edit habit';
+
+  @override
+  String get habits_title_hint => 'Habit name';
+
+  @override
+  String get habits_description_hint => 'Description or cue (optional)';
+
+  @override
+  String get habits_icon_label => 'Icon';
+
+  @override
+  String habits_streak_current(int count) {
+    return '${count}d streak';
+  }
+
+  @override
+  String habits_streak_best(int count) {
+    return 'Best: ${count}d';
+  }
+
+  @override
+  String habits_total_checkins(int count) {
+    return '$count total';
+  }
+
+  @override
+  String get habits_archive_action => 'Archive';
+
+  @override
+  String get habits_unarchive_action => 'Unarchive';
+
+  @override
+  String get habits_delete_dialog_title => 'Delete habit';
+
+  @override
+  String get habits_delete_dialog_info =>
+      'Are you sure you want to delete this habit and its check-off history?';
+
+  @override
+  String get habits_empty_title_alert => 'Please enter a habit name.';
+
+  @override
+  String get habits_save_button => 'Save';
+
+  @override
+  String habits_show_archived_button(int count) {
+    return 'Archived ($count)';
+  }
+
+  @override
+  String get habits_done_today_label => 'Done today';
 }

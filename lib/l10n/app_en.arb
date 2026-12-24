@@ -612,5 +612,76 @@
     "write_email_tile_subtitle": "You will be redirected to Email app.",
     "privacy_policy_heading": "Privacy policy",
     "privacy_policy_info": "Mindful is committed to protecting your privacy. We do not collect, store, or transfer any type of user data. The app operates entirely offline and does not require an internet connection, ensuring that your personal information remains private and secure on your device. As a Free and Open Source Software (FOSS) application, Mindful guarantees complete transparency and user control over their data.",
-    "more_details_button": "More details"
+    "more_details_button": "More details",
+    "@----------------------------- PRODUCTIVITY SECTION -----------------------------": {},
+    "productivity_heading": "Productivity",
+    "habits_tile_title": "Habits",
+    "habits_tile_subtitle": "Build better habits and track them.",
+    "tasks_tile_title": "Tasks and todos",
+    "tasks_tile_subtitle": "Plan your future with tasks and todos.",
+    "notes_tile_title": "Notes and lists",
+    "notes_tile_subtitle": "Capture thoughts, checklists, or ideas.",
+    "coming_soon_snack_alert": "Coming soon...",
+    "@----------------------------- HABITS SCREEN -----------------------------": {},
+    "habits_tab_title": "Habits",
+    "habits_tab_info": "Build positive routines by checking off your habits daily and keeping your streaks alive.",
+    "habits_active_heading": "Active habits",
+    "habits_archived_heading": "Archived",
+    "habits_empty_list_hint": "No habits yet. Tap 'New habit' to start building a routine.",
+    "habits_today_progress": "{completed} of {total} completed today",
+    "@habits_today_progress": {
+        "placeholders": {
+            "completed": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "habits_new_fab_button": "New habit",
+    "habits_create_dialog_title": "New habit",
+    "habits_edit_dialog_title": "Edit habit",
+    "habits_title_hint": "Habit name",
+    "habits_description_hint": "Description or cue (optional)",
+    "habits_icon_label": "Icon",
+    "habits_streak_current": "{count}d streak",
+    "@habits_streak_current": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "habits_streak_best": "Best: {count}d",
+    "@habits_streak_best": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "habits_total_checkins": "{count} total",
+    "@habits_total_checkins": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "habits_archive_action": "Archive",
+    "habits_unarchive_action": "Unarchive",
+    "habits_delete_dialog_title": "Delete habit",
+    "habits_delete_dialog_info": "Are you sure you want to delete this habit and its check-off history?",
+    "habits_empty_title_alert": "Please enter a habit name.",
+    "habits_save_button": "Save",
+    "habits_show_archived_button": "Archived ({count})",
+    "@habits_show_archived_button": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "habits_done_today_label": "Done today"
 }
