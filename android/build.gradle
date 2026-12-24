@@ -9,11 +9,33 @@ allprojects {
     }
 }
 
-def newBuildDir = rootProject.layout.buildDirectory.dir("../build").get()
+def newBuildDir = rootProject.layout.buildDirectory.dir("../../build").get()
 rootProject.layout.buildDirectory.set(newBuildDir)
-subprojects {
-    def newSubprojectBuildDir = newBuildDir.dir(project.name)
-    project.layout.buildDirectory.set(newSubprojectBuildDir)
+subprojects { subproject ->
+    def newSubprojectBuildDir = newBuildDir.dir(subproject.name)
+    subproject.layout.buildDirectory.set(newSubprojectBuildDir)
+    subproject.tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs += ["-Xlint:-options"]
+    }
+    if (subproject.name != 'app') {
+        subproject.afterEvaluate {
+            if (subproject.plugins.hasPlugin("com.android.library")) {
+                subproject.android.compileSdk = 36
+                if (subproject.name == 'file_picker') {
+                    subproject.android.compileOptions {
+                        sourceCompatibility JavaVersion.VERSION_11
+                        targetCompatibility JavaVersion.VERSION_11
+                    }
+                    subproject.tasks.configureEach { task ->
+                        if (task.hasProperty("compilerOptions") && task.compilerOptions.hasProperty("jvmTarget")) {
+                            def jvmTargetEnum = Class.forName("org.jetbrains.kotlin.gradle.dsl.JvmTarget", true, task.class.classLoader)
+                            task.compilerOptions.jvmTarget.set(jvmTargetEnum.JVM_11)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 subprojects {
     project.evaluationDependsOn(':app')

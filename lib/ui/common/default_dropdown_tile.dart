@@ -190,43 +190,48 @@ class _DropdownMenuDialogState<T> extends State<_DropdownMenuDialog<T>> {
                           ),
 
                         /// Options
-                        ...List.generate(
-                          widget.items.length,
-                          growable: false,
-                          (index) {
-                            final item = widget.items[index];
-                            final isSelected =
-                                item.value == widget.selected?.value;
+                        RadioGroup<T>(
+                          groupValue: widget.selected?.value,
+                          onChanged: (_) {},
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: List.generate(
+                              widget.items.length,
+                              growable: false,
+                              (index) {
+                                final item = widget.items[index];
+                                final isSelected =
+                                    item.value == widget.selected?.value;
 
-                            return DefaultListTile(
-                              key: isSelected ? _selectedItemKey : null,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerLow,
-                              position: getItemPositionInList(
-                                index,
-                                widget.items.length,
-                              ),
-                              margin: index == 0 ? EdgeInsets.zero : null,
-                              leading: IgnorePointer(
-                                child: Radio(
-                                  value: isSelected,
-                                  groupValue: true,
-                                  splashRadius: 0,
-                                  materialTapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  onChanged: (v) {},
-                                ),
-                              ),
-                              title: StyledText(item.label, fontSize: 14),
-                              trailing:
-                                  widget.trailingBuilder?.call(item.value),
-                              onPressed: () async {
-                                await Navigator.of(context).maybePop();
-                                widget.onSelected(item.value);
+                                return DefaultListTile(
+                                  key: isSelected ? _selectedItemKey : null,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainerLow,
+                                  position: getItemPositionInList(
+                                    index,
+                                    widget.items.length,
+                                  ),
+                                  margin: index == 0 ? EdgeInsets.zero : null,
+                                  leading: IgnorePointer(
+                                    child: Radio<T>(
+                                      value: item.value,
+                                      splashRadius: 0,
+                                      materialTapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                  ),
+                                  title: StyledText(item.label, fontSize: 14),
+                                  trailing:
+                                      widget.trailingBuilder?.call(item.value),
+                                  onPressed: () async {
+                                    await Navigator.of(context).maybePop();
+                                    widget.onSelected(item.value);
+                                  },
+                                );
                               },
-                            );
-                          },
+                            ),
+                          ),
                         )
                       ],
                     ),
