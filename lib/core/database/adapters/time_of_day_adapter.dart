@@ -9,7 +9,7 @@
  */
 
 import 'package:drift/drift.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 class TimeOfDayAdapter extends TimeOfDay {

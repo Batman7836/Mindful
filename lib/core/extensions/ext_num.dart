@@ -9,7 +9,7 @@
  */
 
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension ExtNum on num {
   /// Creates a horizontal sizedBox widget with given width

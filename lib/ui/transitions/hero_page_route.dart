@@ -8,7 +8,7 @@
  *
  */
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mindful/config/app_constants.dart';
 
 class HeroPageRoute<T> extends PageRoute<T> {

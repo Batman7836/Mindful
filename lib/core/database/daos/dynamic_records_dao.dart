@@ -9,7 +9,7 @@
  */
 
 import 'package:drift/drift.dart';
-import 'package:flutter/material.dart' as m;
+import 'package:material_ui/material_ui.dart' as m;
 import 'package:flutter_animate/flutter_animate.dart';
 
 import 'package:mindful/core/database/app_database.dart';

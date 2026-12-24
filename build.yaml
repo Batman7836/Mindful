@@ -1,0 +1,20 @@
+targets:
+  $default:
+    builders:
+      drift_dev:drift_dev:
+        generate_for:
+          include:
+            - lib/core/database/app_database.dart
+            - lib/core/database/daos/**.dart
+            - lib/core/database/tables/**.dart
+          exclude:
+            - "**.g.dart"
+            - lib/core/database/migrations/**
+            - lib/core/database/schemas/**
+      source_gen:combining_builder:
+        generate_for:
+          include:
+            - lib/core/database/app_database.dart
+            - lib/core/database/daos/**.dart
+          exclude:
+            - "**.g.dart"

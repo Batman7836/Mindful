@@ -8,7 +8,7 @@
  *
  */
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TimeTextShort extends StatelessWidget {
   /// Rich text widget for displaying [Duration] in hours and minutes

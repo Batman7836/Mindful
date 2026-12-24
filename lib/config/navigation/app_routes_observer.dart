@@ -8,7 +8,7 @@
  *
  */
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppRoutesObserver extends NavigatorObserver {
   /// Private constructor to enforce singleton pattern.

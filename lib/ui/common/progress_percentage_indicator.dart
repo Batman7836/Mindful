@@ -9,7 +9,7 @@
  */
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 

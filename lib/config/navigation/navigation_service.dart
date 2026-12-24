@@ -9,7 +9,7 @@
  */
 
 import 'package:app_links/app_links.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/config/navigation/app_routes_observer.dart';

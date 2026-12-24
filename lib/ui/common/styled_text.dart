@@ -8,7 +8,7 @@
  *
  */
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class StyledText extends StatelessWidget {
   /// Globally used text widget with provided configurations.

@@ -8,7 +8,7 @@
  *
  */
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mindful/ui/screens/home/dashboard/glance_cards/data_mobile_glance.dart';
 import 'package:mindful/ui/screens/home/dashboard/glance_cards/data_total_glance.dart';
 import 'package:mindful/ui/screens/home/dashboard/glance_cards/data_wifi_glance.dart';

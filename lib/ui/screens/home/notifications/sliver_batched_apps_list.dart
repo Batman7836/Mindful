@@ -8,7 +8,7 @@
  *
  */
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/providers/notifications/notification_settings_provider.dart';
 import 'package:mindful/ui/common/sliver_distracting_apps_list.dart';

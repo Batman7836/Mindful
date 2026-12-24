@@ -8,7 +8,7 @@
  *
  */
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 
 extension ExtDuration on Duration {

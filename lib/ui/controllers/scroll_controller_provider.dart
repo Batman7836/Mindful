@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// To get =>  ScrollControllerProvider.of(context)?.controller;
 class ScrollControllerProvider extends InheritedWidget {

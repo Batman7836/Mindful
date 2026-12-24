@@ -8,7 +8,7 @@
  *
  */
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GoToBadgeIcon extends StatelessWidget {
   const GoToBadgeIcon({super.key});
