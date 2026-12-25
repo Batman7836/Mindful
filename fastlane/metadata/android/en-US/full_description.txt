@@ -1,0 +1,9 @@
+Mindful is an open-source, 100% offline, privacy-first digital wellbeing and screen-time management app for Android.
+
+Key features:
+- Accessibility-first local screen-time tracking resistant to app uninstalls and clock tampering
+- App timers, launch limits, multiple active time periods, and restriction groups
+- Short-form video blocking (YouTube Shorts, Instagram Reels, Snapchat Spotlight, Facebook Reels, Reddit, WhatsApp Updates, LINE VOOM)
+- Website, NSFW, keyword, and per-website time-limit blocking across modern browsers including Firefox
+- Focus Mode with pause/resume, break timer, heatmap timeline, and bar-graph analytics
+- Bedtime routine, notification batching, offline Habits/Tasks/Notes, and optional self-hosted sync

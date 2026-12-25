@@ -815,5 +815,168 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "@----------------------------- PHASE 5 ADVANCED ENHANCEMENTS -----------------------------": {},
+    "advanced_tab_title": "Advanced",
+    "advanced_scheduling_heading": "Scheduling & Day Reset",
+    "advanced_day_reset_title": "Custom day reset time",
+    "advanced_day_reset_subtitle": "Daily timers and stats reset at {time}.",
+    "@advanced_day_reset_subtitle": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "advanced_friction_heading": "Mindful Friction & Sessions",
+    "advanced_delay_to_open_title": "Delay-to-open countdown",
+    "advanced_delay_to_open_subtitle": "Wait before opening distracting apps ({secs}s).",
+    "@advanced_delay_to_open_subtitle": {
+        "placeholders": {
+            "secs": {
+                "type": "int"
+            }
+        }
+    },
+    "advanced_startup_confirm_title": "App startup confirmation prompt",
+    "advanced_startup_confirm_subtitle": "Ask for confirmation before launching restricted apps.",
+    "advanced_session_limit_title": "Default per-session timer",
+    "advanced_session_limit_subtitle": "Limit each continuous session ({mins}m, 0 = off).",
+    "@advanced_session_limit_subtitle": {
+        "placeholders": {
+            "mins": {
+                "type": "int"
+            }
+        }
+    },
+    "advanced_consecutive_limit_title": "Consecutive usage break",
+    "advanced_consecutive_limit_subtitle": "Take a {breakMins}m break after {limitMins}m continuous use.",
+    "@advanced_consecutive_limit_subtitle": {
+        "placeholders": {
+            "limitMins": {
+                "type": "int"
+            },
+            "breakMins": {
+                "type": "int"
+            }
+        }
+    },
+    "advanced_reels_per_hour_title": "Reels / Shorts per-hour limit",
+    "advanced_reels_per_hour_subtitle": "Max short videos allowed per rolling hour ({count}, 0 = off).",
+    "@advanced_reels_per_hour_subtitle": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "advanced_content_heading": "Granular Content & Websites",
+    "advanced_whatsapp_updates_title": "Block WhatsApp Updates tab",
+    "advanced_whatsapp_updates_subtitle": "Navigate back when opening WhatsApp Channels/Status.",
+    "advanced_line_voom_title": "Block LINE VOOM",
+    "advanced_line_voom_subtitle": "Block short videos in the LINE VOOM tab.",
+    "advanced_keywords_title": "Blocked URL keywords",
+    "advanced_keywords_subtitle": "{count} keywords configured for browser filtering.",
+    "@advanced_keywords_subtitle": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "advanced_website_rules_title": "Per-website time limits",
+    "advanced_website_rules_subtitle": "{count} timed website rules active.",
+    "@advanced_website_rules_subtitle": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "websites_import_txt_title": "Import blocklist (.txt or paste)",
+    "websites_import_txt_subtitle": "Bulk-import one domain or URL path per line.",
+    "websites_import_txt_imported": "Imported {count} websites.",
+    "@websites_import_txt_imported": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "advanced_accountability_heading": "Accountability & System Controls",
+    "advanced_new_app_policy_title": "Newly installed apps policy",
+    "advanced_new_app_policy_off": "Do not auto-restrict",
+    "advanced_new_app_policy_block": "Block immediately",
+    "advanced_new_app_policy_timer": "Apply default 15m timer",
+    "advanced_block_installs_title": "Block new app installations",
+    "advanced_block_installs_subtitle": "Prevent installing APKs or new apps via Play Store/installers.",
+    "advanced_edit_mode_title": "Edit Mode passphrase lock",
+    "advanced_edit_mode_subtitle": "Require a passphrase before editing rules and timers.",
+    "advanced_lock_schedules_title": "Strict settings & schedule lock",
+    "advanced_lock_schedules_subtitle": "Lock schedules and rules outside the unlock window.",
+    "advanced_emergency_duration_title": "Emergency pause duration",
+    "advanced_emergency_duration_subtitle": "Each emergency pass lasts {mins} minutes.",
+    "@advanced_emergency_duration_subtitle": {
+        "placeholders": {
+            "mins": {
+                "type": "int"
+            }
+        }
+    },
+    "advanced_disable_emergency_title": "Disable emergency mode",
+    "advanced_disable_emergency_subtitle": "Hide the emergency bypass button on all block screens.",
+    "advanced_vpn_status_title": "Local VPN internet blocker",
+    "advanced_vpn_status_active": "Active (IPv4 + IPv6 blackhole)",
+    "advanced_vpn_status_inactive": "Inactive (starts automatically when an app is internet-blocked)",
+    "advanced_appearance_heading": "Overlay & App Experience",
+    "advanced_disable_quotes_title": "Disable overlay quotes",
+    "advanced_disable_quotes_subtitle": "Use a minimal block screen without motivational quotes.",
+    "advanced_custom_block_msg_title": "Custom block screen message",
+    "advanced_custom_block_msg_default": "Using default message",
+    "advanced_disable_vibration_title": "Disable overlay vibration",
+    "advanced_disable_vibration_subtitle": "Do not vibrate when showing restriction overlays.",
+    "advanced_disable_animations_title": "Disable app animations",
+    "advanced_disable_animations_subtitle": "Reduce UI transitions and motion throughout Mindful.",
+    "advanced_hide_recents_title": "Hide Mindful from Recents",
+    "advanced_hide_recents_subtitle": "Prevent accidental Clear-All termination on OEM devices.",
+    "advanced_screensaver_title": "Focus screensaver mode",
+    "advanced_screensaver_subtitle": "Show active Focus screen over lockscreen while focusing.",
+    "advanced_font_title": "App font family",
+    "advanced_context_heading": "Context-Aware, Sync & Help",
+    "advanced_wifi_blocking_title": "Wi-Fi location blocking SSIDs",
+    "advanced_wifi_blocking_subtitle": "{count} Wi-Fi networks configured for contextual blocking.",
+    "@advanced_wifi_blocking_subtitle": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "advanced_focus_intent_title": "Focus intent topic filter",
+    "advanced_focus_intent_empty": "Optional offline study/work goal keywords",
+    "advanced_self_hosted_sync_title": "Self-hosted server sync",
+    "advanced_self_hosted_sync_subtitle": "Push or pull settings JSON to your own WebDAV/REST server.",
+    "advanced_user_manual_title": "User Manual & Banking App FAQ",
+    "advanced_user_manual_subtitle": "Offline guide & Accessibility compatibility notes for banking apps.",
+    "focus_pause_button": "Pause",
+    "focus_resume_button": "Resume",
+    "focus_paused_label": "Timer paused (apps remain blocked)",
+    "focus_break_timer_title": "Start break timer ({mins}m)",
+    "@focus_break_timer_title": {
+        "placeholders": {
+            "mins": {
+                "type": "int"
+            }
+        }
+    },
+    "focus_add_group_apps_title": "Add apps from a Restriction Group",
+    "focus_add_group_apps_subtitle": "Quickly select all apps from an existing group.",
+    "focus_delete_session_title": "Delete session",
+    "focus_delete_session_info": "Remove this recorded focus session from your history?",
+    "stats_focus_chart_heading": "Focus time statistics",
+    "stats_range_overview_heading": "Extended usage overview",
+    "stats_range_week": "7 Days",
+    "stats_range_month": "30 Days",
+    "stats_range_year": "Year",
+    "stats_range_custom": "Custom"
 }

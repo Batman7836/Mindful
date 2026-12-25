@@ -19,6 +19,7 @@ import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_widget.dart';
 import 'package:mindful/config/hero_tags.dart';
 import 'package:mindful/providers/focus/focus_mode_provider.dart';
+import 'package:mindful/providers/restrictions/restriction_groups_provider.dart';
 import 'package:mindful/ui/common/default_dropdown_tile.dart';
 import 'package:mindful/ui/common/default_expandable_list_tile.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
@@ -133,6 +134,52 @@ class FocusConfigurations extends ConsumerWidget {
               /// Manage Dnd settings
               const DeviceDndTile(
                 position: ItemPosition.mid,
+              ),
+
+              /// Quick-select apps from an existing Restriction Group (#207)
+              DefaultListTile(
+                position: ItemPosition.bottom,
+                enabled: !isSessionActive,
+                leadingIcon: FluentIcons.tab_desktop_bottom_20_regular,
+                titleText: context.locale.focus_add_group_apps_title,
+                subtitleText: context.locale.focus_add_group_apps_subtitle,
+                onPressed: () async {
+                  final groups =
+                      ref.read(restrictionGroupsProvider).values.toList();
+                  if (groups.isEmpty) {
+                    context.showSnackAlert('No restriction groups found.');
+                    return;
+                  }
+                  final selectedGroup = await showDialog<int>(
+                    context: context,
+                    builder: (ctx) => SimpleDialog(
+                      title: Text(context.locale.focus_add_group_apps_title),
+                      children: groups
+                          .map(
+                            (g) => SimpleDialogOption(
+                              onPressed: () => Navigator.of(ctx).pop(g.id),
+                              child: Text(
+                                '${g.groupName} (${g.distractingApps.length} apps)',
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  );
+                  if (selectedGroup == null) return;
+                  final group =
+                      ref.read(restrictionGroupsProvider)[selectedGroup];
+                  if (group == null) return;
+                  final current =
+                      ref.read(focusModeProvider).focusProfile.distractingApps;
+                  for (final pkg in group.distractingApps) {
+                    if (!current.contains(pkg)) {
+                      ref
+                          .read(focusModeProvider.notifier)
+                          .insertRemoveDistractingApp(pkg, true);
+                    }
+                  }
+                },
               ),
             ],
           ),

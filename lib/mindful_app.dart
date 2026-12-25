@@ -21,6 +21,7 @@ import 'package:mindful/config/app_themes.dart';
 import 'package:mindful/config/navigation/app_routes_observer.dart';
 import 'package:mindful/config/navigation/navigation_service.dart';
 import 'package:mindful/l10n/generated/app_localizations.dart';
+import 'package:mindful/providers/system/advanced_config_provider.dart';
 import 'package:mindful/providers/system/mindful_settings_provider.dart';
 
 class MindfulApp extends ConsumerWidget {
@@ -43,8 +44,33 @@ class MindfulApp extends ConsumerWidget {
     final useDynamicColors =
         ref.watch(mindfulSettingsProvider.select((v) => v.useDynamicColors));
 
+    final disableAnimations =
+        ref.watch(advancedConfigProvider.select((v) => v.disableAnimations));
+
+    final overlayAccentSync =
+        ref.watch(advancedConfigProvider.select((v) => v.overlayAccentSync));
+
+    final currentOverlayArgb = ref
+        .watch(advancedConfigProvider.select((v) => v.overlayAccentColorArgb));
+
     return DynamicColorBuilder(
       builder: (light, dark) {
+        final effectiveSeed = useDynamicColors
+            ? (dark?.primary ?? light?.primary)
+            : AppTheme.materialColors[accentColor];
+
+        // Keep native overlay accent color synchronized with app theme (#186)
+        if (overlayAccentSync && effectiveSeed != null) {
+          final seedArgb = effectiveSeed.toARGB32();
+          if (seedArgb != currentOverlayArgb) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              ref
+                  .read(advancedConfigProvider.notifier)
+                  .updateConfig((c) => c.copyWith(overlayAccentColorArgb: seedArgb));
+            });
+          }
+        }
+
         /// Apply transparent color to system ui background
         WidgetsBinding.instance.addPostFrameCallback(
           (timeStamp) => SystemChrome.setSystemUIOverlayStyle(
@@ -60,6 +86,9 @@ class MindfulApp extends ConsumerWidget {
           debugShowCheckedModeBanner: false,
 
           /// Themes
+          themeAnimationDuration: disableAnimations
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
           themeAnimationCurve: Curves.ease,
           themeMode: ThemeMode.values[themeMode.index],
           darkTheme: AppTheme.darkTheme(
@@ -89,12 +118,21 @@ class MindfulApp extends ConsumerWidget {
           routes: AppRoutes.routes,
           navigatorKey: NavigationService.navigatorKey,
           navigatorObservers: [AppRoutesObserver.instance],
-          builder: (context, child) => SkeletonizerConfig(
-            data: AppTheme.skeletonizerConfig(
-              isDark: Theme.of(context).brightness == Brightness.dark,
-            ),
-            child: child ?? const SizedBox.shrink(),
-          ),
+          builder: (context, child) {
+            Widget wrapped = SkeletonizerConfig(
+              data: AppTheme.skeletonizerConfig(
+                isDark: Theme.of(context).brightness == Brightness.dark,
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+            if (disableAnimations) {
+              wrapped = MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: wrapped,
+              );
+            }
+            return wrapped;
+          },
         );
       },
     );

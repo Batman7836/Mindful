@@ -31,6 +31,7 @@ import 'package:mindful/ui/common/sliver_usage_chart_panel.dart';
 import 'package:mindful/ui/common/sliver_usage_cards.dart';
 import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
 import 'package:mindful/ui/screens/home/statistics/application_tile.dart';
+import 'package:mindful/ui/screens/home/statistics/focus_and_range_stats_card.dart';
 import 'package:mindful/ui/common/sliver_shimmer_list.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sliver_tools/sliver_tools.dart';
@@ -98,6 +99,13 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
             onWeekChanged: (day) => setState(
                 () => _filter = _filter.copyWith(selectedWeek: day.weekRange)),
           ),
+
+          16.vSliverBox,
+
+          /// Focus time bar chart & weekly/monthly/yearly/custom range overview (#350, #220, #292, #77)
+          FocusAndRangeStatsCard(selectedWeek: _filter.selectedWeek).sliver,
+
+          16.vSliverBox,
 
           Row(
             children: [

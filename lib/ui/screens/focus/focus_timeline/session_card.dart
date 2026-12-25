@@ -115,11 +115,48 @@ class SessionCard extends ConsumerWidget {
                 ],
               ),
 
-              /// Duration
-              trailing: StyledText(
-                session.durationSecs.seconds.toTimeShort(context),
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+              /// Duration & Delete button (#215)
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  StyledText(
+                    session.durationSecs.seconds.toTimeShort(context),
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  4.hBox,
+                  IconButton(
+                    iconSize: 18,
+                    tooltip: context.locale.focus_delete_session_title,
+                    icon: const Icon(FluentIcons.delete_20_regular),
+                    onPressed: () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: Text(context.locale.focus_delete_session_title),
+                          content: Text(context.locale.focus_delete_session_info),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(ctx).pop(false),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.of(ctx).pop(true),
+                              child: Text(context.locale.focus_delete_session_title),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirmed == true) {
+                        await ref
+                            .read(datedFocusProvider(
+                                    session.startDateTime.dateOnly)
+                                .notifier)
+                            .deleteSession(session);
+                      }
+                    },
+                  ),
+                ],
               ),
             ),
 

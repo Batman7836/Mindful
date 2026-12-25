@@ -79,4 +79,12 @@ class FocusModeNotifier extends StateNotifier<DatedFocusModel> {
 
     await refreshTimeline(date: session.startDateTime.dateOnly);
   }
+
+  /// Delete a previous focus session from history (#215)
+  Future<void> deleteSession(FocusSession session) async {
+    await DriftDbService.instance.driftDb.dynamicRecordsDao
+        .deleteFocusSessionById(session.id);
+
+    await refreshTimeline(date: session.startDateTime.dateOnly);
+  }
 }

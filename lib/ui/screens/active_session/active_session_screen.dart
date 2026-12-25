@@ -50,6 +50,33 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
   static const int _secondsInHour = 3600;
   bool _isCompleted = false;
   bool _isPoppingTriggered = false;
+  Timer? _breakTimer;
+  int _breakRemainingSec = 0;
+  int _selectedBreakMins = 5;
+
+  @override
+  void dispose() {
+    _breakTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startBreakTimer() {
+    _breakTimer?.cancel();
+    setState(() => _breakRemainingSec = _selectedBreakMins * 60);
+    _breakTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      if (_breakRemainingSec <= 1) {
+        t.cancel();
+        setState(() => _breakRemainingSec = 0);
+        context.showSnackAlert('Break finished! Ready for your next focus session.');
+      } else {
+        setState(() => _breakRemainingSec--);
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -156,6 +183,25 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             icon: FluentIcons.brain_circuit_20_regular,
             filledIcon: FluentIcons.brain_circuit_20_filled,
             actions: [
+              /// Pause / Resume timer button without ending session (#219, #215)
+              if (!_isCompleted && activeSession.hasValue)
+                IconButton.filledTonal(
+                  tooltip: ref.read(focusModeProvider.notifier).isSessionPaused
+                      ? context.locale.focus_resume_button
+                      : context.locale.focus_pause_button,
+                  icon: Icon(
+                    ref.read(focusModeProvider.notifier).isSessionPaused
+                        ? FluentIcons.play_20_filled
+                        : FluentIcons.pause_20_filled,
+                  ),
+                  onPressed: () async {
+                    await ref
+                        .read(focusModeProvider.notifier)
+                        .togglePauseSession();
+                    if (mounted) setState(() {});
+                  },
+                ),
+
               /// Goal or reflection
               _isCompleted || !activeSession.hasValue
                   ? 0.vBox
@@ -196,6 +242,52 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
 
                 /// Countdown timer
                 FlipCountdownText(duration: totalDuration).sliver,
+
+                if (ref.read(focusModeProvider.notifier).isSessionPaused) ...[
+                  8.vSliverBox,
+                  StyledText(
+                    context.locale.focus_paused_label,
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.primary,
+                  ).centered.sliver,
+                ],
+
+                /// Opt-in Break Timer after Focus Session completes (#243)
+                if (_isCompleted) ...[
+                  16.vSliverBox,
+                  Column(
+                    children: [
+                      if (_breakRemainingSec > 0)
+                        StyledText(
+                          'Break: ${_breakRemainingSec.seconds.toTimeShort(context)}',
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        )
+                      else
+                        Wrap(
+                          spacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            for (final mins in const [5, 10, 15])
+                              ChoiceChip(
+                                label: Text('${mins}m'),
+                                selected: _selectedBreakMins == mins,
+                                onSelected: (_) =>
+                                    setState(() => _selectedBreakMins = mins),
+                              ),
+                            FilledButton.tonalIcon(
+                              onPressed: _startBreakTimer,
+                              icon: const Icon(FluentIcons.drink_coffee_20_regular),
+                              label: Text(
+                                context.locale
+                                    .focus_break_timer_title(_selectedBreakMins),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ).sliver,
+                ],
                 40.vSliverBox,
 
                 /// Motivation quote

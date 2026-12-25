@@ -38,6 +38,31 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
   Timer? _activeSessionTimer;
   VoidCallback? _sessionSuccessCallback;
   bool _isAppPaused = false;
+  bool _isSessionPaused = false;
+  int _accumulatedPausedSecs = 0;
+  DateTime? _pausedAt;
+
+  bool get isSessionPaused => _isSessionPaused;
+
+  /// Pauses or resumes the active Focus Mode countdown without ending the session
+  /// or unlocking distracting apps (#219, #215).
+  Future<void> togglePauseSession() async {
+    if (state.activeSession.value == null) return;
+    if (_isSessionPaused) {
+      if (_pausedAt != null) {
+        _accumulatedPausedSecs +=
+            DateTime.now().difference(_pausedAt!).inSeconds;
+        _pausedAt = null;
+      }
+      _isSessionPaused = false;
+      await MethodChannelService.instance.pauseResumeFocusSession(false);
+    } else {
+      _pausedAt = DateTime.now();
+      _isSessionPaused = true;
+      await MethodChannelService.instance.pauseResumeFocusSession(true);
+    }
+    state = state.copyWith();
+  }
 
   FocusModeNotifier()
       : super(FocusModeModel(
@@ -108,10 +133,13 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
     _activeSessionTimer = Timer.periodic(
       1.seconds,
       (timer) async {
-        /// Update elapsed time
+        if (_isSessionPaused) return;
+        /// Update elapsed time excluding paused duration (#219)
+        final rawElapsed =
+            DateTime.now().difference(session.startDateTime).inSeconds -
+                _accumulatedPausedSecs;
         state = state.copyWith(
-          elapsedTimeSec:
-              DateTime.now().difference(session.startDateTime).inSeconds,
+          elapsedTimeSec: max(0, rawElapsed),
         );
 
         /// Check for completion if session is finite
@@ -240,13 +268,21 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
   }) async {
     if (state.activeSession.value == null) return;
 
-    /// Cancel active session timer
+    /// Cancel active session timer & reset pause counters
     _activeSessionTimer?.cancel();
+    _isSessionPaused = false;
+    _pausedAt = null;
+    final pausedOffset = _accumulatedPausedSecs;
+    _accumulatedPausedSecs = 0;
 
-    /// The difference from the session start and now
-    final diffFromNow = DateTime.now()
-        .difference(state.activeSession.value!.startDateTime)
-        .inSeconds;
+    /// The difference from the session start and now (excluding paused time)
+    final diffFromNow = max(
+      0,
+      DateTime.now()
+              .difference(state.activeSession.value!.startDateTime)
+              .inSeconds -
+          pausedOffset,
+    );
 
     /// Valid duration for finite session must be <= active session's duration
     final validDuration = isFiniteSession

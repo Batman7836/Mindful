@@ -3296,6 +3296,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nudge {mins}m'**
   String productivity_nag_badge(int mins);
+
+  /// No description provided for @advanced_tab_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get advanced_tab_title;
+
+  /// No description provided for @advanced_scheduling_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduling & Day Reset'**
+  String get advanced_scheduling_heading;
+
+  /// No description provided for @advanced_day_reset_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom day reset time'**
+  String get advanced_day_reset_title;
+
+  /// No description provided for @advanced_day_reset_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily timers and stats reset at {time}.'**
+  String advanced_day_reset_subtitle(String time);
+
+  /// No description provided for @advanced_friction_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Mindful Friction & Sessions'**
+  String get advanced_friction_heading;
+
+  /// No description provided for @advanced_delay_to_open_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay-to-open countdown'**
+  String get advanced_delay_to_open_title;
+
+  /// No description provided for @advanced_delay_to_open_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait before opening distracting apps ({secs}s).'**
+  String advanced_delay_to_open_subtitle(int secs);
+
+  /// No description provided for @advanced_startup_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'App startup confirmation prompt'**
+  String get advanced_startup_confirm_title;
+
+  /// No description provided for @advanced_startup_confirm_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for confirmation before launching restricted apps.'**
+  String get advanced_startup_confirm_subtitle;
+
+  /// No description provided for @advanced_session_limit_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Default per-session timer'**
+  String get advanced_session_limit_title;
+
+  /// No description provided for @advanced_session_limit_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit each continuous session ({mins}m, 0 = off).'**
+  String advanced_session_limit_subtitle(int mins);
+
+  /// No description provided for @advanced_consecutive_limit_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Consecutive usage break'**
+  String get advanced_consecutive_limit_title;
+
+  /// No description provided for @advanced_consecutive_limit_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a {breakMins}m break after {limitMins}m continuous use.'**
+  String advanced_consecutive_limit_subtitle(int limitMins, int breakMins);
+
+  /// No description provided for @advanced_reels_per_hour_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reels / Shorts per-hour limit'**
+  String get advanced_reels_per_hour_title;
+
+  /// No description provided for @advanced_reels_per_hour_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Max short videos allowed per rolling hour ({count}, 0 = off).'**
+  String advanced_reels_per_hour_subtitle(int count);
+
+  /// No description provided for @advanced_content_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Granular Content & Websites'**
+  String get advanced_content_heading;
+
+  /// No description provided for @advanced_whatsapp_updates_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Block WhatsApp Updates tab'**
+  String get advanced_whatsapp_updates_title;
+
+  /// No description provided for @advanced_whatsapp_updates_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate back when opening WhatsApp Channels/Status.'**
+  String get advanced_whatsapp_updates_subtitle;
+
+  /// No description provided for @advanced_line_voom_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Block LINE VOOM'**
+  String get advanced_line_voom_title;
+
+  /// No description provided for @advanced_line_voom_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block short videos in the LINE VOOM tab.'**
+  String get advanced_line_voom_subtitle;
+
+  /// No description provided for @advanced_keywords_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked URL keywords'**
+  String get advanced_keywords_title;
+
+  /// No description provided for @advanced_keywords_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} keywords configured for browser filtering.'**
+  String advanced_keywords_subtitle(int count);
+
+  /// No description provided for @advanced_website_rules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-website time limits'**
+  String get advanced_website_rules_title;
+
+  /// No description provided for @advanced_website_rules_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} timed website rules active.'**
+  String advanced_website_rules_subtitle(int count);
+
+  /// No description provided for @websites_import_txt_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Import blocklist (.txt or paste)'**
+  String get websites_import_txt_title;
+
+  /// No description provided for @websites_import_txt_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulk-import one domain or URL path per line.'**
+  String get websites_import_txt_subtitle;
+
+  /// No description provided for @websites_import_txt_imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} websites.'**
+  String websites_import_txt_imported(int count);
+
+  /// No description provided for @advanced_accountability_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Accountability & System Controls'**
+  String get advanced_accountability_heading;
+
+  /// No description provided for @advanced_new_app_policy_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Newly installed apps policy'**
+  String get advanced_new_app_policy_title;
+
+  /// No description provided for @advanced_new_app_policy_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not auto-restrict'**
+  String get advanced_new_app_policy_off;
+
+  /// No description provided for @advanced_new_app_policy_block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block immediately'**
+  String get advanced_new_app_policy_block;
+
+  /// No description provided for @advanced_new_app_policy_timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply default 15m timer'**
+  String get advanced_new_app_policy_timer;
+
+  /// No description provided for @advanced_block_installs_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Block new app installations'**
+  String get advanced_block_installs_title;
+
+  /// No description provided for @advanced_block_installs_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prevent installing APKs or new apps via Play Store/installers.'**
+  String get advanced_block_installs_subtitle;
+
+  /// No description provided for @advanced_edit_mode_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Mode passphrase lock'**
+  String get advanced_edit_mode_title;
+
+  /// No description provided for @advanced_edit_mode_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Require a passphrase before editing rules and timers.'**
+  String get advanced_edit_mode_subtitle;
+
+  /// No description provided for @advanced_lock_schedules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict settings & schedule lock'**
+  String get advanced_lock_schedules_title;
+
+  /// No description provided for @advanced_lock_schedules_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock schedules and rules outside the unlock window.'**
+  String get advanced_lock_schedules_subtitle;
+
+  /// No description provided for @advanced_emergency_duration_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency pause duration'**
+  String get advanced_emergency_duration_title;
+
+  /// No description provided for @advanced_emergency_duration_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Each emergency pass lasts {mins} minutes.'**
+  String advanced_emergency_duration_subtitle(int mins);
+
+  /// No description provided for @advanced_disable_emergency_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable emergency mode'**
+  String get advanced_disable_emergency_title;
+
+  /// No description provided for @advanced_disable_emergency_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the emergency bypass button on all block screens.'**
+  String get advanced_disable_emergency_subtitle;
+
+  /// No description provided for @advanced_vpn_status_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Local VPN internet blocker'**
+  String get advanced_vpn_status_title;
+
+  /// No description provided for @advanced_vpn_status_active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active (IPv4 + IPv6 blackhole)'**
+  String get advanced_vpn_status_active;
+
+  /// No description provided for @advanced_vpn_status_inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive (starts automatically when an app is internet-blocked)'**
+  String get advanced_vpn_status_inactive;
+
+  /// No description provided for @advanced_appearance_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay & App Experience'**
+  String get advanced_appearance_heading;
+
+  /// No description provided for @advanced_disable_quotes_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable overlay quotes'**
+  String get advanced_disable_quotes_title;
+
+  /// No description provided for @advanced_disable_quotes_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a minimal block screen without motivational quotes.'**
+  String get advanced_disable_quotes_subtitle;
+
+  /// No description provided for @advanced_custom_block_msg_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom block screen message'**
+  String get advanced_custom_block_msg_title;
+
+  /// No description provided for @advanced_custom_block_msg_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Using default message'**
+  String get advanced_custom_block_msg_default;
+
+  /// No description provided for @advanced_disable_vibration_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable overlay vibration'**
+  String get advanced_disable_vibration_title;
+
+  /// No description provided for @advanced_disable_vibration_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not vibrate when showing restriction overlays.'**
+  String get advanced_disable_vibration_subtitle;
+
+  /// No description provided for @advanced_disable_animations_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable app animations'**
+  String get advanced_disable_animations_title;
+
+  /// No description provided for @advanced_disable_animations_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce UI transitions and motion throughout Mindful.'**
+  String get advanced_disable_animations_subtitle;
+
+  /// No description provided for @advanced_hide_recents_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Mindful from Recents'**
+  String get advanced_hide_recents_title;
+
+  /// No description provided for @advanced_hide_recents_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prevent accidental Clear-All termination on OEM devices.'**
+  String get advanced_hide_recents_subtitle;
+
+  /// No description provided for @advanced_screensaver_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus screensaver mode'**
+  String get advanced_screensaver_title;
+
+  /// No description provided for @advanced_screensaver_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show active Focus screen over lockscreen while focusing.'**
+  String get advanced_screensaver_subtitle;
+
+  /// No description provided for @advanced_font_title.
+  ///
+  /// In en, this message translates to:
+  /// **'App font family'**
+  String get advanced_font_title;
+
+  /// No description provided for @advanced_context_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Context-Aware, Sync & Help'**
+  String get advanced_context_heading;
+
+  /// No description provided for @advanced_wifi_blocking_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi location blocking SSIDs'**
+  String get advanced_wifi_blocking_title;
+
+  /// No description provided for @advanced_wifi_blocking_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Wi-Fi networks configured for contextual blocking.'**
+  String advanced_wifi_blocking_subtitle(int count);
+
+  /// No description provided for @advanced_focus_intent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus intent topic filter'**
+  String get advanced_focus_intent_title;
+
+  /// No description provided for @advanced_focus_intent_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional offline study/work goal keywords'**
+  String get advanced_focus_intent_empty;
+
+  /// No description provided for @advanced_self_hosted_sync_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-hosted server sync'**
+  String get advanced_self_hosted_sync_title;
+
+  /// No description provided for @advanced_self_hosted_sync_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push or pull settings JSON to your own WebDAV/REST server.'**
+  String get advanced_self_hosted_sync_subtitle;
+
+  /// No description provided for @advanced_user_manual_title.
+  ///
+  /// In en, this message translates to:
+  /// **'User Manual & Banking App FAQ'**
+  String get advanced_user_manual_title;
+
+  /// No description provided for @advanced_user_manual_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline guide & Accessibility compatibility notes for banking apps.'**
+  String get advanced_user_manual_subtitle;
+
+  /// No description provided for @focus_pause_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get focus_pause_button;
+
+  /// No description provided for @focus_resume_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get focus_resume_button;
+
+  /// No description provided for @focus_paused_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer paused (apps remain blocked)'**
+  String get focus_paused_label;
+
+  /// No description provided for @focus_break_timer_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Start break timer ({mins}m)'**
+  String focus_break_timer_title(int mins);
+
+  /// No description provided for @focus_add_group_apps_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add apps from a Restriction Group'**
+  String get focus_add_group_apps_title;
+
+  /// No description provided for @focus_add_group_apps_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quickly select all apps from an existing group.'**
+  String get focus_add_group_apps_subtitle;
+
+  /// No description provided for @focus_delete_session_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete session'**
+  String get focus_delete_session_title;
+
+  /// No description provided for @focus_delete_session_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this recorded focus session from your history?'**
+  String get focus_delete_session_info;
+
+  /// No description provided for @stats_focus_chart_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus time statistics'**
+  String get stats_focus_chart_heading;
+
+  /// No description provided for @stats_range_overview_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Extended usage overview'**
+  String get stats_range_overview_heading;
+
+  /// No description provided for @stats_range_week.
+  ///
+  /// In en, this message translates to:
+  /// **'7 Days'**
+  String get stats_range_week;
+
+  /// No description provided for @stats_range_month.
+  ///
+  /// In en, this message translates to:
+  /// **'30 Days'**
+  String get stats_range_month;
+
+  /// No description provided for @stats_range_year.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get stats_range_year;
+
+  /// No description provided for @stats_range_custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get stats_range_custom;
 }
 
 class _AppLocalizationsDelegate

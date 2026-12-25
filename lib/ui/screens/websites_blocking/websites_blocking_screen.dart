@@ -12,8 +12,10 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/config/hero_tags.dart';
+import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_widget.dart';
+import 'package:mindful/core/utils/blocklist_parser.dart';
 import 'package:mindful/providers/restrictions/wellbeing_provider.dart';
 import 'package:mindful/providers/system/permissions_provider.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
@@ -53,6 +55,48 @@ class WebsitesBlockingScreen extends ConsumerWidget {
 
     if (isConfirm) {
       ref.read(wellBeingProvider.notifier).switchBlockNsfwSites();
+    }
+  }
+
+  Future<void> _importBlocklistText(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController();
+    final text = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(context.locale.websites_import_txt_title),
+        content: TextField(
+          controller: controller,
+          maxLines: 8,
+          decoration: const InputDecoration(
+            hintText: 'bored.com\nreddit.com/r/pics\n0.0.0.0 example.com',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text),
+            child: const Text('Import'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (text == null || text.trim().isEmpty) return;
+
+    final parsed = BlocklistParser.parseBlocklistText(text);
+    final existing = ref.read(wellBeingProvider).blockedWebsites.toSet();
+    int added = 0;
+    for (final host in parsed) {
+      if (!existing.contains(host)) {
+        ref.read(wellBeingProvider.notifier).insertRemoveBlockedSite(host, true);
+        added++;
+      }
+    }
+    if (context.mounted) {
+      context.showSnackAlert(context.locale.websites_import_txt_imported(added));
     }
   }
 
@@ -100,6 +144,16 @@ class WebsitesBlockingScreen extends ConsumerWidget {
             /// Blocked websites header
             ContentSectionHeader(title: context.locale.blocked_websites_heading)
                 .sliver,
+
+            /// Bulk import .txt / pasted website blocklist (#187)
+            DefaultListTile(
+              position: ItemPosition.none,
+              enabled: haveAccessibilityPermission,
+              leadingIcon: FluentIcons.document_arrow_up_20_regular,
+              titleText: context.locale.websites_import_txt_title,
+              subtitleText: context.locale.websites_import_txt_subtitle,
+              onPressed: () => _importBlocklistText(context, ref),
+            ).sliver,
 
             /// Distracting websites list
             const SliverBlockedWebsitesList(),

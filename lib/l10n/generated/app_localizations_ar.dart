@@ -1863,4 +1863,293 @@ class AppLocalizationsAr extends AppLocalizations {
   String productivity_nag_badge(int mins) {
     return 'Nudge ${mins}m';
   }
+
+  @override
+  String get advanced_tab_title => 'Advanced';
+
+  @override
+  String get advanced_scheduling_heading => 'Scheduling & Day Reset';
+
+  @override
+  String get advanced_day_reset_title => 'Custom day reset time';
+
+  @override
+  String advanced_day_reset_subtitle(String time) {
+    return 'Daily timers and stats reset at $time.';
+  }
+
+  @override
+  String get advanced_friction_heading => 'Mindful Friction & Sessions';
+
+  @override
+  String get advanced_delay_to_open_title => 'Delay-to-open countdown';
+
+  @override
+  String advanced_delay_to_open_subtitle(int secs) {
+    return 'Wait before opening distracting apps (${secs}s).';
+  }
+
+  @override
+  String get advanced_startup_confirm_title =>
+      'App startup confirmation prompt';
+
+  @override
+  String get advanced_startup_confirm_subtitle =>
+      'Ask for confirmation before launching restricted apps.';
+
+  @override
+  String get advanced_session_limit_title => 'Default per-session timer';
+
+  @override
+  String advanced_session_limit_subtitle(int mins) {
+    return 'Limit each continuous session (${mins}m, 0 = off).';
+  }
+
+  @override
+  String get advanced_consecutive_limit_title => 'Consecutive usage break';
+
+  @override
+  String advanced_consecutive_limit_subtitle(int limitMins, int breakMins) {
+    return 'Take a ${breakMins}m break after ${limitMins}m continuous use.';
+  }
+
+  @override
+  String get advanced_reels_per_hour_title => 'Reels / Shorts per-hour limit';
+
+  @override
+  String advanced_reels_per_hour_subtitle(int count) {
+    return 'Max short videos allowed per rolling hour ($count, 0 = off).';
+  }
+
+  @override
+  String get advanced_content_heading => 'Granular Content & Websites';
+
+  @override
+  String get advanced_whatsapp_updates_title => 'Block WhatsApp Updates tab';
+
+  @override
+  String get advanced_whatsapp_updates_subtitle =>
+      'Navigate back when opening WhatsApp Channels/Status.';
+
+  @override
+  String get advanced_line_voom_title => 'Block LINE VOOM';
+
+  @override
+  String get advanced_line_voom_subtitle =>
+      'Block short videos in the LINE VOOM tab.';
+
+  @override
+  String get advanced_keywords_title => 'Blocked URL keywords';
+
+  @override
+  String advanced_keywords_subtitle(int count) {
+    return '$count keywords configured for browser filtering.';
+  }
+
+  @override
+  String get advanced_website_rules_title => 'Per-website time limits';
+
+  @override
+  String advanced_website_rules_subtitle(int count) {
+    return '$count timed website rules active.';
+  }
+
+  @override
+  String get websites_import_txt_title => 'Import blocklist (.txt or paste)';
+
+  @override
+  String get websites_import_txt_subtitle =>
+      'Bulk-import one domain or URL path per line.';
+
+  @override
+  String websites_import_txt_imported(int count) {
+    return 'Imported $count websites.';
+  }
+
+  @override
+  String get advanced_accountability_heading =>
+      'Accountability & System Controls';
+
+  @override
+  String get advanced_new_app_policy_title => 'Newly installed apps policy';
+
+  @override
+  String get advanced_new_app_policy_off => 'Do not auto-restrict';
+
+  @override
+  String get advanced_new_app_policy_block => 'Block immediately';
+
+  @override
+  String get advanced_new_app_policy_timer => 'Apply default 15m timer';
+
+  @override
+  String get advanced_block_installs_title => 'Block new app installations';
+
+  @override
+  String get advanced_block_installs_subtitle =>
+      'Prevent installing APKs or new apps via Play Store/installers.';
+
+  @override
+  String get advanced_edit_mode_title => 'Edit Mode passphrase lock';
+
+  @override
+  String get advanced_edit_mode_subtitle =>
+      'Require a passphrase before editing rules and timers.';
+
+  @override
+  String get advanced_lock_schedules_title => 'Strict settings & schedule lock';
+
+  @override
+  String get advanced_lock_schedules_subtitle =>
+      'Lock schedules and rules outside the unlock window.';
+
+  @override
+  String get advanced_emergency_duration_title => 'Emergency pause duration';
+
+  @override
+  String advanced_emergency_duration_subtitle(int mins) {
+    return 'Each emergency pass lasts $mins minutes.';
+  }
+
+  @override
+  String get advanced_disable_emergency_title => 'Disable emergency mode';
+
+  @override
+  String get advanced_disable_emergency_subtitle =>
+      'Hide the emergency bypass button on all block screens.';
+
+  @override
+  String get advanced_vpn_status_title => 'Local VPN internet blocker';
+
+  @override
+  String get advanced_vpn_status_active => 'Active (IPv4 + IPv6 blackhole)';
+
+  @override
+  String get advanced_vpn_status_inactive =>
+      'Inactive (starts automatically when an app is internet-blocked)';
+
+  @override
+  String get advanced_appearance_heading => 'Overlay & App Experience';
+
+  @override
+  String get advanced_disable_quotes_title => 'Disable overlay quotes';
+
+  @override
+  String get advanced_disable_quotes_subtitle =>
+      'Use a minimal block screen without motivational quotes.';
+
+  @override
+  String get advanced_custom_block_msg_title => 'Custom block screen message';
+
+  @override
+  String get advanced_custom_block_msg_default => 'Using default message';
+
+  @override
+  String get advanced_disable_vibration_title => 'Disable overlay vibration';
+
+  @override
+  String get advanced_disable_vibration_subtitle =>
+      'Do not vibrate when showing restriction overlays.';
+
+  @override
+  String get advanced_disable_animations_title => 'Disable app animations';
+
+  @override
+  String get advanced_disable_animations_subtitle =>
+      'Reduce UI transitions and motion throughout Mindful.';
+
+  @override
+  String get advanced_hide_recents_title => 'Hide Mindful from Recents';
+
+  @override
+  String get advanced_hide_recents_subtitle =>
+      'Prevent accidental Clear-All termination on OEM devices.';
+
+  @override
+  String get advanced_screensaver_title => 'Focus screensaver mode';
+
+  @override
+  String get advanced_screensaver_subtitle =>
+      'Show active Focus screen over lockscreen while focusing.';
+
+  @override
+  String get advanced_font_title => 'App font family';
+
+  @override
+  String get advanced_context_heading => 'Context-Aware, Sync & Help';
+
+  @override
+  String get advanced_wifi_blocking_title => 'Wi-Fi location blocking SSIDs';
+
+  @override
+  String advanced_wifi_blocking_subtitle(int count) {
+    return '$count Wi-Fi networks configured for contextual blocking.';
+  }
+
+  @override
+  String get advanced_focus_intent_title => 'Focus intent topic filter';
+
+  @override
+  String get advanced_focus_intent_empty =>
+      'Optional offline study/work goal keywords';
+
+  @override
+  String get advanced_self_hosted_sync_title => 'Self-hosted server sync';
+
+  @override
+  String get advanced_self_hosted_sync_subtitle =>
+      'Push or pull settings JSON to your own WebDAV/REST server.';
+
+  @override
+  String get advanced_user_manual_title => 'User Manual & Banking App FAQ';
+
+  @override
+  String get advanced_user_manual_subtitle =>
+      'Offline guide & Accessibility compatibility notes for banking apps.';
+
+  @override
+  String get focus_pause_button => 'Pause';
+
+  @override
+  String get focus_resume_button => 'Resume';
+
+  @override
+  String get focus_paused_label => 'Timer paused (apps remain blocked)';
+
+  @override
+  String focus_break_timer_title(int mins) {
+    return 'Start break timer (${mins}m)';
+  }
+
+  @override
+  String get focus_add_group_apps_title => 'Add apps from a Restriction Group';
+
+  @override
+  String get focus_add_group_apps_subtitle =>
+      'Quickly select all apps from an existing group.';
+
+  @override
+  String get focus_delete_session_title => 'Delete session';
+
+  @override
+  String get focus_delete_session_info =>
+      'Remove this recorded focus session from your history?';
+
+  @override
+  String get stats_focus_chart_heading => 'Focus time statistics';
+
+  @override
+  String get stats_range_overview_heading => 'Extended usage overview';
+
+  @override
+  String get stats_range_week => '7 Days';
+
+  @override
+  String get stats_range_month => '30 Days';
+
+  @override
+  String get stats_range_year => 'Year';
+
+  @override
+  String get stats_range_custom => 'Custom';
 }

@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
 import 'package:mindful/ui/screens/settings/about/tab_about.dart';
+import 'package:mindful/ui/screens/settings/advanced/tab_advanced.dart';
 import 'package:mindful/ui/screens/settings/database/tab_database.dart';
 import 'package:mindful/ui/screens/settings/general/tab_general.dart';
 
@@ -34,6 +35,12 @@ class SettingsScreen extends StatelessWidget {
           icon: FluentIcons.color_20_regular,
           filledIcon: FluentIcons.color_20_filled,
           sliverBody: const TabGeneral(),
+        ),
+        NavbarItem(
+          titleText: context.locale.advanced_tab_title,
+          icon: FluentIcons.options_20_regular,
+          filledIcon: FluentIcons.options_20_filled,
+          sliverBody: const TabAdvanced(),
         ),
         NavbarItem(
           titleText: context.locale.database_tab_title,
