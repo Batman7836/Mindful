@@ -9,12 +9,13 @@ import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.services.accessibility.TrackingManager.Companion.ACTION_ACCESSIBILITY_ACTIVE
 import com.mindful.android.services.accessibility.TrackingManager.Companion.ACTION_ACCESSIBILITY_INACTIVE
 import com.mindful.android.services.accessibility.TrackingManager.Companion.ACTION_NEW_APP_LAUNCHED
+import com.mindful.android.services.accessibility.TrackingManager.Companion.EXTRA_IS_MULTI_WINDOW
 import com.mindful.android.services.accessibility.TrackingManager.Companion.EXTRA_PACKAGE_NAME
 import com.mindful.android.utils.Utils
 
 class AccessibilityReceiver(
     private val onServiceStatusChanged: ((isActive: Boolean) -> Unit)? = null,
-    private val onNewAppLaunched: ((packageName: String) -> Unit)? = null,
+    private val onNewAppLaunched: ((packageName: String, isMultiWindow: Boolean) -> Unit)? = null,
 
     ) : BroadcastReceiver() {
 
@@ -53,7 +54,8 @@ class AccessibilityReceiver(
                 ACTION_ACCESSIBILITY_INACTIVE -> onServiceStatusChanged?.invoke(false)
                 ACTION_NEW_APP_LAUNCHED -> it.getStringExtra(EXTRA_PACKAGE_NAME)
                     ?.let { packageName ->
-                        onNewAppLaunched?.invoke(packageName)
+                        val isMultiWindow = it.getBooleanExtra(EXTRA_IS_MULTI_WINDOW, false)
+                        onNewAppLaunched?.invoke(packageName, isMultiWindow)
                     }
 
                 else -> return

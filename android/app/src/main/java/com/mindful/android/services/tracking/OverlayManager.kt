@@ -36,30 +36,51 @@ class OverlayManager(
     private val context: Context,
 ) {
     private var overlays: ConcurrentLinkedDeque<View> = ConcurrentLinkedDeque()
+
+    @Volatile
+    private var currentOverlayPackage: String? = null
+
     private val windowManager: WindowManager =
         context.getSystemService(WINDOW_SERVICE) as WindowManager
 
 
-    /// Animate out the overlay
+    /// Animate out the overlay safely (handles detached/stale views on Samsung & OEMs #191, #245)
     fun dismissSheetOverlay() {
-        overlays.pollFirst()?.let { sheetOverlay ->
+        currentOverlayPackage = null
+        while (true) {
+            val sheetOverlay = overlays.pollFirst() ?: break
             ThreadUtils.runOnMainThread {
-                // Get views
-                val bg = sheetOverlay.findViewById<View>(R.id.overlay_background)
-                val quote = sheetOverlay.findViewById<View>(R.id.overlay_sheet_quote_panel)
-                val sheet = sheetOverlay.findViewById<LinearLayout>(R.id.overlay_sheet)
+                runCatching {
+                    if (!sheetOverlay.isAttachedToWindow) return@runCatching
+                    val bg = sheetOverlay.findViewById<View>(R.id.overlay_background)
+                    val quote = sheetOverlay.findViewById<View>(R.id.overlay_sheet_quote_panel)
+                    val sheet = sheetOverlay.findViewById<LinearLayout>(R.id.overlay_sheet)
 
-                // Animate
-                bg.animate().alpha(0f).setDuration(400).start()
-                quote.animate().alpha(0f).setDuration(400).start()
-                sheet.animate()
-                    .translationY(SLIDE_DOWN_END_Y)
-                    .setInterpolator(OvershootInterpolator(1.5f))
-                    .setDuration(500)
-                    .withEndAction {
-                        windowManager.removeView(sheetOverlay)
+                    bg?.animate()?.alpha(0f)?.setDuration(300)?.start()
+                    quote?.animate()?.alpha(0f)?.setDuration(300)?.start()
+                    if (sheet != null) {
+                        sheet.animate()
+                            .translationY(SLIDE_DOWN_END_Y)
+                            .setInterpolator(OvershootInterpolator(1.5f))
+                            .setDuration(400)
+                            .withEndAction {
+                                runCatching {
+                                    if (sheetOverlay.isAttachedToWindow) {
+                                        windowManager.removeViewImmediate(sheetOverlay)
+                                    }
+                                }
+                            }
+                            .start()
+                    } else {
+                        windowManager.removeViewImmediate(sheetOverlay)
                     }
-                    .start()
+                }.onFailure {
+                    runCatching {
+                        if (sheetOverlay.isAttachedToWindow) {
+                            windowManager.removeViewImmediate(sheetOverlay)
+                        }
+                    }
+                }
             }
         }
     }
@@ -68,13 +89,32 @@ class OverlayManager(
         packageName: String,
         restrictionState: RestrictionState,
         addReminderWithDelay: ((futureMinutes: Int) -> Unit)? = null,
+        isMultiWindow: Boolean = false,
     ) {
-        // Return if overlay is not null
-        if (overlays.isNotEmpty()) return
+        // If already showing an overlay for the exact same package, skip duplicate;
+        // otherwise dismiss any stale overlay first (#245, #251).
+        if (overlays.isNotEmpty() && currentOverlayPackage == packageName) {
+            val existing = overlays.peekFirst()
+            if (existing != null && existing.isAttachedToWindow) return
+            overlays.clear()
+        } else if (overlays.isNotEmpty()) {
+            dismissSheetOverlay()
+        }
+
+        // For floating/split-screen windows (#251, #336), also request Home action via Accessibility
+        // so the floating window is immediately minimized/closed behind the overlay.
+        if (isMultiWindow && Utils.isServiceRunning(context, MindfulAccessibilityService::class.java)) {
+            runCatching {
+                val closeIntent = Intent(
+                    context.applicationContext,
+                    MindfulAccessibilityService::class.java
+                ).setAction(ACTION_PERFORM_HOME_PRESS)
+                context.startService(closeIntent)
+            }
+        }
 
         ThreadUtils.runOnMainThread {
             runCatching {
-
                 // Notify, stop and return if don't have overlay permission
                 if (!haveOverlayPermission(context)) {
                     return@runOnMainThread
@@ -88,8 +128,6 @@ class OverlayManager(
                     dismissOverlay = ::dismissSheetOverlay,
                     addReminderDelay = addReminderWithDelay,
                 ).apply {
-                    // TODO: Fix the deprecated logic
-                    // Full screen edge to edge view
                     systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
                             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
                             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -99,28 +137,29 @@ class OverlayManager(
                 sheetOverlay.also {
                     windowManager.addView(it, sheetLayoutParams)
                     overlays.push(it)
-                    Utils.vibrateDevice(context, 50L)
+                    currentOverlayPackage = packageName
+                    if (!SharedPrefsHelper.getSetDisableVibration(context, null)) {
+                        Utils.vibrateDevice(context, 50L)
+                    }
 
-                    // Get views
                     val bg = sheetOverlay.findViewById<View>(R.id.overlay_background)
                     val quote = sheetOverlay.findViewById<View>(R.id.overlay_sheet_quote_panel)
                     val sheet = sheetOverlay.findViewById<LinearLayout>(R.id.overlay_sheet)
 
-                    // Set initial
-                    bg.alpha = 0f
-                    quote.alpha = 0f
-                    sheet.translationY = SLIDE_UP_START_Y
+                    bg?.alpha = 0f
+                    quote?.alpha = 0f
+                    sheet?.translationY = SLIDE_UP_START_Y
 
-                    // Animate
-                    bg.animate().alpha(1f).setDuration(400).start()
-                    quote.animate().alpha(1f).setDuration(400).start()
-                    sheet.animate()
-                        .translationY(0f)
-                        .setInterpolator(OvershootInterpolator(1.5f))
-                        .setDuration(500)
-                        .start()
+                    bg?.animate()?.alpha(1f)?.setDuration(400)?.start()
+                    quote?.animate()?.alpha(1f)?.setDuration(400)?.start()
+                    sheet?.animate()
+                        ?.translationY(0f)
+                        ?.setInterpolator(OvershootInterpolator(1.5f))
+                        ?.setDuration(500)
+                        ?.start()
                 }
             }.getOrElse {
+                currentOverlayPackage = null
                 SharedPrefsHelper.insertCrashLogToPrefs(context, it)
             }
         }

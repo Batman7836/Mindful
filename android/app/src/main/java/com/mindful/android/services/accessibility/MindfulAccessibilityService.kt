@@ -23,6 +23,7 @@ import android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SCROLLED
 import android.view.accessibility.AccessibilityEvent.TYPE_WINDOWS_CHANGED
 import android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Toast
 import com.mindful.android.AppConstants.FACEBOOK_PACKAGE
 import com.mindful.android.AppConstants.INSTAGRAM_PACKAGE
@@ -160,21 +161,28 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
             // If not desired event or executor is shutdown, then just return
             if (!desiredEvents.contains(event.eventType) || executorService.isShutdown) return
 
+            val eventPackageName = event.packageName?.toString() ?: ""
+
             executorService.submit {
-                // Determine package and event source node
-                val eventPackageName = event.packageName.toString()
-                val node = if (eventPackageName == REDDIT_PACKAGE) event.source
-                else rootInActiveWindow ?: event.source
+                // Collect ALL visible application windows to catch floating windows, Samsung Pop-up View,
+                // Xiaomi Small Window, and Split-Screen (#251, #336, #337).
+                val visibleNodes = collectVisibleAppNodes(event, eventPackageName)
+                val isMultiWindow = visibleNodes.size > 1
 
-                node?.let {
-                    // Broadcast event
-                    trackingManager.onNewEvent("${it.packageName}")
+                for ((pkg, node) in visibleNodes) {
+                    // Broadcast launch & record screen time
+                    trackingManager.onNewEvent(pkg, isMultiWindow)
 
-                    // Only process if any of the content is blocked
+                    // ALWAYS enforce tamper protection independently of Wellbeing content blocking (#265)!
+                    if (pkg in devicePlatformPackages) {
+                        deviceFeaturesManager.blockFeatures(pkg, node, wellbeing.copy())
+                    }
+
+                    // Process Wellbeing content blockers when enabled
                     if (shouldBlockContent()) {
                         processEventInBackground(
-                            packageName = eventPackageName,
-                            node = it,
+                            packageName = pkg,
+                            node = node,
                             wellBeing = wellbeing.copy()
                         )
                     }
@@ -183,6 +191,52 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
 
         } catch (ignored: Exception) {
         }
+    }
+
+    /**
+     * Collects all currently visible interactive application window roots (handling split-screen
+     * and floating windows in #251/#336) with fallback to rootInActiveWindow / event.source.
+     */
+    private fun collectVisibleAppNodes(
+        event: AccessibilityEvent,
+        eventPackageName: String,
+    ): List<Pair<String, AccessibilityNodeInfo>> {
+        val result = ArrayList<Pair<String, AccessibilityNodeInfo>>(2)
+        val seenPackages = HashSet<String>(4)
+
+        // Reddit requires event.source for accurate feed/video child node traversal
+        if (eventPackageName == REDDIT_PACKAGE) {
+            event.source?.let { src ->
+                result.add(REDDIT_PACKAGE to src)
+                seenPackages.add(REDDIT_PACKAGE)
+            }
+        }
+
+        // Inspect all visible TYPE_APPLICATION windows (covers split-screen & floating pop-up windows)
+        runCatching {
+            val allWindows = windows
+            if (!allWindows.isNullOrEmpty()) {
+                for (window in allWindows) {
+                    if (window.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
+                    val root = window.root ?: continue
+                    val pkg = root.packageName?.toString() ?: continue
+                    if (pkg.isNotBlank() && pkg != "null" && seenPackages.add(pkg)) {
+                        result.add(pkg to root)
+                    }
+                }
+            }
+        }
+
+        // Fallback to active window / event source
+        if (result.isEmpty()) {
+            val node = rootInActiveWindow ?: event.source
+            val pkg = node?.packageName?.toString()?.takeIf { it.isNotBlank() && it != "null" }
+                ?: eventPackageName
+            if (node != null && pkg.isNotBlank() && pkg != "null") {
+                result.add(pkg to node)
+            }
+        }
+        return result
     }
 
     /**

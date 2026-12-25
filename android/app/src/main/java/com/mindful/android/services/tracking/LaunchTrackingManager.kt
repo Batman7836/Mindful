@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit
 
 class LaunchTrackingManager(
     private val context: Context,
-    private val onNewAppLaunched: (packageName: String) -> Unit,
+    private val onNewAppLaunched: (packageName: String, isMultiWindow: Boolean) -> Unit,
     private val dismissOverlay: () -> Unit,
     private val cancelReminders: () -> Unit,
 ) {
@@ -36,14 +36,14 @@ class LaunchTrackingManager(
         if (isUnlocked) onDeviceUnlocked() else onDeviceLocked()
     }
     private val accessibilityReceiver = AccessibilityReceiver(
-        onNewAppLaunched = {
+        onNewAppLaunched = { pkg, isMultiWindow ->
             // Accessibility is confirmed active: disable legacy UsageStats polling (#203)
             if (isManualTrackingOn) {
                 isManualTrackingOn = false
                 periodicTaskHandle?.cancel(true)
                 periodicTaskHandle = null
             }
-            executorService.submit { invokeNewAppLaunched(it) }
+            executorService.submit { invokeNewAppLaunched(pkg, isMultiWindow) }
         },
         onServiceStatusChanged = { isActive ->
             isManualTrackingOn = !isActive
@@ -161,11 +161,11 @@ class LaunchTrackingManager(
     /**
      * Check and Invoke method when new app is launched and tracking is not paused.
      */
-    private fun invokeNewAppLaunched(packageName: String) {
+    private fun invokeNewAppLaunched(packageName: String, isMultiWindow: Boolean = false) {
         lastLaunchedApp = packageName
         if (isTrackingPaused || packageName.isEmpty()) return
 
-        onNewAppLaunched.invoke(packageName)
+        onNewAppLaunched.invoke(packageName, isMultiWindow)
     }
 
     fun reInvokeLastLaunchEvent() = invokeNewAppLaunched(lastLaunchedApp)

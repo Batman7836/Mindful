@@ -38,6 +38,9 @@ object SharedPrefsHelper {
     private const val PREF_KEY_NEW_APP_DEFAULT_TIMER_SEC = "newAppDefaultTimerSec"
     private const val PREF_KEY_AUTO_RESTRICTED_NEW_APPS = "autoRestrictedNewApps"
     private const val PREF_KEY_DAY_RESET_TOD_MINUTES = "dayResetTodMinutes"
+    private const val PREF_KEY_DISABLE_VIBRATION = "disableVibration"
+    private const val PREF_KEY_TAMPER_PROTECTION_ENABLED = "tamperProtectionEnabled"
+    private const val PREF_KEY_BLOCK_NEW_APP_INSTALLS = "blockNewAppInstalls"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -293,5 +296,32 @@ object SharedPrefsHelper {
             return it
         }
         return mUniquePrefs!!.getInt(PREF_KEY_DAY_RESET_TOD_MINUTES, 0)
+    }
+
+    fun getSetDisableVibration(context: Context, disabled: Boolean?): Boolean {
+        checkAndInitializeUniquePrefs(context)
+        disabled?.let {
+            mUniquePrefs!!.edit().putBoolean(PREF_KEY_DISABLE_VIBRATION, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getBoolean(PREF_KEY_DISABLE_VIBRATION, false)
+    }
+
+    fun getSetTamperProtectionEnabled(context: Context, enabled: Boolean?): Boolean {
+        checkAndInitializeUniquePrefs(context)
+        enabled?.let {
+            mUniquePrefs!!.edit().putBoolean(PREF_KEY_TAMPER_PROTECTION_ENABLED, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getBoolean(PREF_KEY_TAMPER_PROTECTION_ENABLED, false)
+    }
+
+    fun getSetBlockNewAppInstalls(context: Context, enabled: Boolean?): Boolean {
+        checkAndInitializeUniquePrefs(context)
+        enabled?.let {
+            mUniquePrefs!!.edit().putBoolean(PREF_KEY_BLOCK_NEW_APP_INSTALLS, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getBoolean(PREF_KEY_BLOCK_NEW_APP_INSTALLS, false)
     }
 }

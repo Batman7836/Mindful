@@ -29,7 +29,7 @@ class MindfulTrackerService : Service() {
 
     override fun onCreate() {
         overlayManager = OverlayManager(this)
-        reminderManager = ReminderManager(overlayManager, ::onNewAppLaunch)
+        reminderManager = ReminderManager(overlayManager) { pkg -> onNewAppLaunch(pkg, false) }
         restrictionManager = RestrictionManager(this, ::stopIfNoUsage)
         launchTrackingManager = LaunchTrackingManager(
             context = this,
@@ -77,25 +77,34 @@ class MindfulTrackerService : Service() {
 
 
     @WorkerThread
-    private fun onNewAppLaunch(packageName: String) {
+    private fun onNewAppLaunch(packageName: String, isMultiWindow: Boolean = false) {
         try {
             reminderManager.cancelReminders()
-            overlayManager.dismissSheetOverlay()
 
             /// check current restrictions
             val currentOrFutureState = restrictionManager.isAppRestricted(packageName)
-            Log.d(TAG, "onNewAppLaunch: $packageName's evaluated state => $currentOrFutureState")
+            Log.d(TAG, "onNewAppLaunch: $packageName (multiWindow=$isMultiWindow) state => $currentOrFutureState")
 
-            currentOrFutureState?.let {
+            if (currentOrFutureState == null) {
+                // Only dismiss overlay if we are NOT in multi-window mode (or switched to an unrestricted fullscreen app)
+                if (!isMultiWindow) {
+                    overlayManager.dismissSheetOverlay()
+                }
+                return
+            }
+
+            currentOrFutureState.let {
                 /// Already restricted
                 if (it.timeLeftMillis <= 0L) {
                     overlayManager.showSheetOverlay(
                         packageName = packageName,
                         restrictionState = it,
+                        isMultiWindow = isMultiWindow,
                     )
                 }
                 /// Under limit but will be exhausted in some time
                 else {
+                    if (!isMultiWindow) overlayManager.dismissSheetOverlay()
                     reminderManager.scheduleReminders(
                         packageName = packageName,
                         state = it,
