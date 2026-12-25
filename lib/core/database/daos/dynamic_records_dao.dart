@@ -335,6 +335,10 @@ class DynamicRecordsDao extends DatabaseAccessor<AppDatabase>
   Future<void> updateFocusSessionById(FocusSession session) async =>
       update(focusSessionsTable).replace(session);
 
+  /// Deletes a previous [FocusSession] record by primary key (#215)
+  Future<int> deleteFocusSessionById(int id) async =>
+      (delete(focusSessionsTable)..where((tbl) => tbl.id.equals(id))).go();
+
   /// Loads the number of [FocusSession] object who's state corresponds to the passed [SessionState]
   Future<int> fetchSessionsCountWithState(SessionState state) async {
     final query = selectOnly(focusSessionsTable)

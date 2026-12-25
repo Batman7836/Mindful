@@ -22,6 +22,7 @@ import 'package:mindful/core/database/daos/dynamic_records_dao.dart';
 import 'package:mindful/core/database/daos/productivity_dao.dart';
 import 'package:mindful/core/database/daos/unique_records_dao.dart';
 import 'package:mindful/core/database/schemas/schema_versions.dart';
+import 'package:mindful/core/database/tables/advanced_config_table.dart';
 import 'package:mindful/core/database/tables/app_restriction_table.dart';
 import 'package:mindful/core/database/tables/app_usage_table.dart';
 import 'package:mindful/core/database/tables/bedtime_schedule_table.dart';
@@ -77,6 +78,7 @@ part 'app_database.g.dart';
     HabitLogsTable,
     TasksTable,
     NotesTable,
+    AdvancedConfigTable,
   ],
   daos: [UniqueRecordsDao, DynamicRecordsDao, ProductivityDao],
 )
@@ -95,7 +97,7 @@ class AppDatabase extends _$AppDatabase {
   //
   // STEP 6 => Add migration steps to migration strategy by create new file in migrations folder. See previous migrations for help
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   // Always use [runSafe()] for upgrades - why?
   // If a user imports a backup from a newer schema when they are on an older
@@ -121,6 +123,7 @@ class AppDatabase extends _$AppDatabase {
               from8To9: from8To9,
               from9To10: from9To10,
               from10To11: from10To11,
+              from11To12: from11To12,
             ),
           );
         },

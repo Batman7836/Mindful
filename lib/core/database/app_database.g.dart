@@ -8058,6 +8058,235 @@ class NotesTableCompanion extends UpdateCompanion<NoteItem> {
   }
 }
 
+class $AdvancedConfigTableTable extends AdvancedConfigTable
+    with TableInfo<$AdvancedConfigTableTable, AdvancedConfigRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AdvancedConfigTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _payloadJsonMeta =
+      const VerificationMeta('payloadJson');
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+      'payload_json', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant("{}"));
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: Constant(DateTime(0)));
+  @override
+  List<GeneratedColumn> get $columns => [id, payloadJson, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'advanced_config_table';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<AdvancedConfigRecord> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+          _payloadJsonMeta,
+          payloadJson.isAcceptableOrUnknown(
+              data['payload_json']!, _payloadJsonMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AdvancedConfigRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AdvancedConfigRecord(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      payloadJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}payload_json'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $AdvancedConfigTableTable createAlias(String alias) {
+    return $AdvancedConfigTableTable(attachedDatabase, alias);
+  }
+}
+
+class AdvancedConfigRecord extends DataClass
+    implements Insertable<AdvancedConfigRecord> {
+  /// Singleton record ID (always 0)
+  final int id;
+
+  /// Modular JSON payload storing all Phase 5 advanced settings & rules
+  /// without breaking existing schema tables or migrations.
+  final String payloadJson;
+
+  /// Last modification timestamp
+  final DateTime updatedAt;
+  const AdvancedConfigRecord(
+      {required this.id, required this.payloadJson, required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['payload_json'] = Variable<String>(payloadJson);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  AdvancedConfigTableCompanion toCompanion(bool nullToAbsent) {
+    return AdvancedConfigTableCompanion(
+      id: Value(id),
+      payloadJson: Value(payloadJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AdvancedConfigRecord.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AdvancedConfigRecord(
+      id: serializer.fromJson<int>(json['id']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  AdvancedConfigRecord copyWith(
+          {int? id, String? payloadJson, DateTime? updatedAt}) =>
+      AdvancedConfigRecord(
+        id: id ?? this.id,
+        payloadJson: payloadJson ?? this.payloadJson,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  AdvancedConfigRecord copyWithCompanion(AdvancedConfigTableCompanion data) {
+    return AdvancedConfigRecord(
+      id: data.id.present ? data.id.value : this.id,
+      payloadJson:
+          data.payloadJson.present ? data.payloadJson.value : this.payloadJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AdvancedConfigRecord(')
+          ..write('id: $id, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, payloadJson, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AdvancedConfigRecord &&
+          other.id == this.id &&
+          other.payloadJson == this.payloadJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AdvancedConfigTableCompanion
+    extends UpdateCompanion<AdvancedConfigRecord> {
+  final Value<int> id;
+  final Value<String> payloadJson;
+  final Value<DateTime> updatedAt;
+  const AdvancedConfigTableCompanion({
+    this.id = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  AdvancedConfigTableCompanion.insert({
+    this.id = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  static Insertable<AdvancedConfigRecord> custom({
+    Expression<int>? id,
+    Expression<String>? payloadJson,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  AdvancedConfigTableCompanion copyWith(
+      {Value<int>? id,
+      Value<String>? payloadJson,
+      Value<DateTime>? updatedAt}) {
+    return AdvancedConfigTableCompanion(
+      id: id ?? this.id,
+      payloadJson: payloadJson ?? this.payloadJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AdvancedConfigTableCompanion(')
+          ..write('id: $id, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8089,6 +8318,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HabitLogsTableTable habitLogsTable = $HabitLogsTableTable(this);
   late final $TasksTableTable tasksTable = $TasksTableTable(this);
   late final $NotesTableTable notesTable = $NotesTableTable(this);
+  late final $AdvancedConfigTableTable advancedConfigTable =
+      $AdvancedConfigTableTable(this);
   late final UniqueRecordsDao uniqueRecordsDao =
       UniqueRecordsDao(this as AppDatabase);
   late final DynamicRecordsDao dynamicRecordsDao =
@@ -8117,7 +8348,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         habitsTable,
         habitLogsTable,
         tasksTable,
-        notesTable
+        notesTable,
+        advancedConfigTable
       ];
 }
 
@@ -12209,6 +12441,148 @@ typedef $$NotesTableTableProcessedTableManager = ProcessedTableManager<
     (NoteItem, BaseReferences<_$AppDatabase, $NotesTableTable, NoteItem>),
     NoteItem,
     PrefetchHooks Function()>;
+typedef $$AdvancedConfigTableTableCreateCompanionBuilder
+    = AdvancedConfigTableCompanion Function({
+  Value<int> id,
+  Value<String> payloadJson,
+  Value<DateTime> updatedAt,
+});
+typedef $$AdvancedConfigTableTableUpdateCompanionBuilder
+    = AdvancedConfigTableCompanion Function({
+  Value<int> id,
+  Value<String> payloadJson,
+  Value<DateTime> updatedAt,
+});
+
+class $$AdvancedConfigTableTableFilterComposer
+    extends Composer<_$AppDatabase, $AdvancedConfigTableTable> {
+  $$AdvancedConfigTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+      column: $table.payloadJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$AdvancedConfigTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $AdvancedConfigTableTable> {
+  $$AdvancedConfigTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+      column: $table.payloadJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$AdvancedConfigTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AdvancedConfigTableTable> {
+  $$AdvancedConfigTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+      column: $table.payloadJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$AdvancedConfigTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $AdvancedConfigTableTable,
+    AdvancedConfigRecord,
+    $$AdvancedConfigTableTableFilterComposer,
+    $$AdvancedConfigTableTableOrderingComposer,
+    $$AdvancedConfigTableTableAnnotationComposer,
+    $$AdvancedConfigTableTableCreateCompanionBuilder,
+    $$AdvancedConfigTableTableUpdateCompanionBuilder,
+    (
+      AdvancedConfigRecord,
+      BaseReferences<_$AppDatabase, $AdvancedConfigTableTable,
+          AdvancedConfigRecord>
+    ),
+    AdvancedConfigRecord,
+    PrefetchHooks Function()> {
+  $$AdvancedConfigTableTableTableManager(
+      _$AppDatabase db, $AdvancedConfigTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AdvancedConfigTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AdvancedConfigTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AdvancedConfigTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> payloadJson = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+          }) =>
+              AdvancedConfigTableCompanion(
+            id: id,
+            payloadJson: payloadJson,
+            updatedAt: updatedAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> payloadJson = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+          }) =>
+              AdvancedConfigTableCompanion.insert(
+            id: id,
+            payloadJson: payloadJson,
+            updatedAt: updatedAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$AdvancedConfigTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $AdvancedConfigTableTable,
+    AdvancedConfigRecord,
+    $$AdvancedConfigTableTableFilterComposer,
+    $$AdvancedConfigTableTableOrderingComposer,
+    $$AdvancedConfigTableTableAnnotationComposer,
+    $$AdvancedConfigTableTableCreateCompanionBuilder,
+    $$AdvancedConfigTableTableUpdateCompanionBuilder,
+    (
+      AdvancedConfigRecord,
+      BaseReferences<_$AppDatabase, $AdvancedConfigTableTable,
+          AdvancedConfigRecord>
+    ),
+    AdvancedConfigRecord,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12251,4 +12625,6 @@ class $AppDatabaseManager {
       $$TasksTableTableTableManager(_db, _db.tasksTable);
   $$NotesTableTableTableManager get notesTable =>
       $$NotesTableTableTableManager(_db, _db.notesTable);
+  $$AdvancedConfigTableTableTableManager get advancedConfigTable =>
+      $$AdvancedConfigTableTableTableManager(_db, _db.advancedConfigTable);
 }

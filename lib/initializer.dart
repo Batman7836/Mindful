@@ -58,6 +58,11 @@ class Initializer {
     /// Sync Productivity reminders, nudges, and app locks
     await ProductivitySyncService.syncToNative();
 
+    /// Sync Phase 5 modular advanced configuration to native services
+    final advRecord = await uniqueDao.loadAdvancedConfigRecord();
+    await MethodChannelService.instance
+        .syncAdvancedConfig(advRecord.payloadJson);
+
     debugPrint(
       "All necessary services and schedules are initialized and it took ${DateTime.now().difference(startTimeStamp).inMilliseconds}ms.",
     );

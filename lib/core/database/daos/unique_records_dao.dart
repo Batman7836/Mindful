@@ -11,6 +11,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:mindful/core/database/app_database.dart';
+import 'package:mindful/core/database/tables/advanced_config_table.dart';
 import 'package:mindful/core/database/tables/bedtime_schedule_table.dart';
 import 'package:mindful/core/database/tables/focus_mode_table.dart';
 import 'package:mindful/core/database/tables/notification_settings_table.dart';
@@ -31,6 +32,7 @@ part 'unique_records_dao.g.dart';
     WellbeingTable,
     SharedUniqueDataTable,
     NotificationSettingsTable,
+    AdvancedConfigTable,
   ],
 )
 class UniqueRecordsDao extends DatabaseAccessor<AppDatabase>
@@ -111,4 +113,14 @@ class UniqueRecordsDao extends DatabaseAccessor<AppDatabase>
   Future<NotificationSettings> loadNotificationSettings() async =>
       await select(notificationSettingsTable).getSingleOrNull() ??
       defaultNotificationSettingsModel;
+
+  /// Saves modular Phase 5 advanced configuration JSON record.
+  Future<void> saveAdvancedConfigRecord(AdvancedConfigRecord record) async =>
+      into(advancedConfigTable)
+          .insert(record, mode: InsertMode.insertOrReplace);
+
+  /// Loads modular Phase 5 advanced configuration JSON record.
+  Future<AdvancedConfigRecord> loadAdvancedConfigRecord() async =>
+      await select(advancedConfigTable).getSingleOrNull() ??
+      AdvancedConfigRecord(id: 0, payloadJson: '{}', updatedAt: DateTime(0));
 }

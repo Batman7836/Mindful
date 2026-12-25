@@ -146,6 +146,44 @@ class MethodChannelService {
     }
   }
 
+  /// Syncs modular Phase 5 advanced configuration JSON to native Android.
+  Future<bool> syncAdvancedConfig(String jsonPayload) async {
+    try {
+      return await _methodChannel.invokeMethod<bool>(
+            'syncAdvancedConfig',
+            jsonPayload,
+          ) ??
+          false;
+    } catch (e) {
+      debugPrint("MethodChannelService.syncAdvancedConfig() Error: $e");
+      return false;
+    }
+  }
+
+  /// Pauses or resumes the active Focus Mode countdown timer without ending the session (#219, #215).
+  Future<bool> pauseResumeFocusSession(bool shouldPause) async {
+    try {
+      return await _methodChannel.invokeMethod<bool>(
+            'pauseResumeFocusSession',
+            shouldPause,
+          ) ??
+          false;
+    } catch (e) {
+      debugPrint("MethodChannelService.pauseResumeFocusSession() Error: $e");
+      return false;
+    }
+  }
+
+  /// Checks whether Mindful's local VPN internet blocker is currently running (#284).
+  Future<bool> getVpnStatus() async {
+    try {
+      return await _methodChannel.invokeMethod<bool>('getVpnStatus') ?? false;
+    } catch (e) {
+      debugPrint("MethodChannelService.getVpnStatus() Error: $e");
+      return false;
+    }
+  }
+
   /// Gets all the stored native crash logs and clears them afterward.
   Future<List<CrashLogsTableCompanion>> getNativeCrashLogs() async {
     List<CrashLogsTableCompanion> crashLogs = [];

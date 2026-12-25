@@ -16,6 +16,8 @@ mixin _$UniqueRecordsDaoMixin on DatabaseAccessor<AppDatabase> {
       attachedDatabase.sharedUniqueDataTable;
   $NotificationSettingsTableTable get notificationSettingsTable =>
       attachedDatabase.notificationSettingsTable;
+  $AdvancedConfigTableTable get advancedConfigTable =>
+      attachedDatabase.advancedConfigTable;
   UniqueRecordsDaoManager get managers => UniqueRecordsDaoManager(this);
 }
 
@@ -43,4 +45,7 @@ class UniqueRecordsDaoManager {
   $$NotificationSettingsTableTableTableManager get notificationSettingsTable =>
       $$NotificationSettingsTableTableTableManager(
           _db.attachedDatabase, _db.notificationSettingsTable);
+  $$AdvancedConfigTableTableTableManager get advancedConfigTable =>
+      $$AdvancedConfigTableTableTableManager(
+          _db.attachedDatabase, _db.advancedConfigTable);
 }
