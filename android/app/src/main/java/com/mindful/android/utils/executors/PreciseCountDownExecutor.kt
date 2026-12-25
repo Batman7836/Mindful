@@ -5,6 +5,11 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import java.util.concurrent.TimeUnit
 
+/**
+ * Monotonic countdown executor backed by [SystemClock.elapsedRealtime] so changing the
+ * device wall clock forward/backward cannot prematurely finish or extend timers.
+ * Also supports pause/resume while keeping elapsed tracking accurate.
+ */
 class PreciseCountDownExecutor(
     private val duration: Long,
     private val interval: Long,
@@ -15,40 +20,72 @@ class PreciseCountDownExecutor(
     private var handlerThread: HandlerThread? = null
     private var handler: Handler? = null
 
-    // Store the start time
-    private var startTime: Long = 0L
+    // Monotonic elapsedRealtime tracking
+    private var segmentStartElapsedMs: Long = 0L
+    private var accumulatedElapsedMs: Long = 0L
+
+    @Volatile
+    var isPaused: Boolean = false
+        private set
 
     fun start() {
-        // Cancel previous executor and reset
         cancel()
 
         handlerThread = HandlerThread("PreciseCountDownThread")
         handlerThread?.start()
         handler = Handler(handlerThread!!.looper)
-        startTime = System.currentTimeMillis() // Record the start time
+        accumulatedElapsedMs = 0L
+        isPaused = false
+        segmentStartElapsedMs = SystemClock.elapsedRealtime()
 
         scheduleNextTick()
     }
 
+    fun pause() {
+        if (isPaused || handler == null) return
+        isPaused = true
+        accumulatedElapsedMs += maxOf(0L, SystemClock.elapsedRealtime() - segmentStartElapsedMs)
+        handler?.removeCallbacksAndMessages(null)
+    }
+
+    fun resume() {
+        if (!isPaused || handler == null) return
+        isPaused = false
+        segmentStartElapsedMs = SystemClock.elapsedRealtime()
+        scheduleNextTick()
+    }
+
+    fun currentElapsed(): Long {
+        val liveMs = if (isPaused || segmentStartElapsedMs == 0L) {
+            accumulatedElapsedMs
+        } else {
+            accumulatedElapsedMs + maxOf(0L, SystemClock.elapsedRealtime() - segmentStartElapsedMs)
+        }
+        return timeUnit.convert(liveMs, TimeUnit.MILLISECONDS)
+    }
+
     private fun scheduleNextTick() {
+        if (isPaused) return
         val delay = timeUnit.toMillis(interval)
 
         handler?.postAtTime({
-            val elapsedTimeMs = System.currentTimeMillis() - startTime
-            // Convert the time to same unit
+            if (isPaused) return@postAtTime
+            val elapsedTimeMs =
+                accumulatedElapsedMs + maxOf(0L, SystemClock.elapsedRealtime() - segmentStartElapsedMs)
             val elapsedTime = timeUnit.convert(elapsedTimeMs, TimeUnit.MILLISECONDS)
 
             if (elapsedTime < duration) {
                 onTick?.invoke(elapsedTime)
-                scheduleNextTick() // Schedule next tick
+                scheduleNextTick()
             } else {
                 onFinish?.invoke()
                 cancel()
             }
-        }, SystemClock.uptimeMillis() + delay) // Use uptimeMillis for scheduling
+        }, SystemClock.uptimeMillis() + delay)
     }
 
     fun cancel() {
+        isPaused = false
         handler?.removeCallbacksAndMessages(null)
         handlerThread?.quitSafely()
         handlerThread = null

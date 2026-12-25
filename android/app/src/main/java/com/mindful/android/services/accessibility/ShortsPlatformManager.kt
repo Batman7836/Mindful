@@ -1,6 +1,7 @@
 package com.mindful.android.services.accessibility
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import com.mindful.android.AppConstants.FACEBOOK_PACKAGE
@@ -119,16 +120,16 @@ class ShortsPlatformManager(
             return
         }
 
-        // Calculate screen time since last check
-        val currentTime = System.currentTimeMillis()
-        val elapsedTime = if (lastTimeShortsEvent != 0L) currentTime - lastTimeShortsEvent else 0
+        // Calculate screen time since last check using monotonic clock (immune to clock changes)
+        val currentTime = SystemClock.elapsedRealtime()
+        val elapsedTime = if (lastTimeShortsEvent != 0L) maxOf(0L, currentTime - lastTimeShortsEvent) else 0L
 
-        // Update only if elapsedTime is less than MAX_ALLOWED_DURATION otherwise user may have closed short content,
-        shortContentScreenTime += (if (elapsedTime <= maxAllowedDuration) elapsedTime else 0)
+        // Update only if elapsedTime is less than MAX_ALLOWED_DURATION otherwise user may have closed short content
+        shortContentScreenTime += (if (elapsedTime <= maxAllowedDuration) elapsedTime else 0L)
         lastTimeShortsEvent = currentTime
 
         // Check if the minimum interval has passed before calling shared preferences
-        if ((currentTime - lastTimeSaved) > SAVING_INTERVAL_MS) {
+        if (lastTimeSaved == 0L || (currentTime - lastTimeSaved) > SAVING_INTERVAL_MS) {
             SharedPrefsHelper.getSetShortsScreenTimeMs(context, shortContentScreenTime)
             lastTimeSaved = currentTime
             Log.d(

@@ -13,6 +13,7 @@ import com.mindful.android.helpers.AlarmTasksSchedulingHelper.cancelBedtimeRouti
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.cancelNotificationBatchTask
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleBedtimeRoutineTasks
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleNotificationBatchTask
+import com.mindful.android.helpers.MonotonicClockHelper
 import com.mindful.android.helpers.ProductivityEnforcementHelper
 import com.mindful.android.helpers.device.DeviceAppsHelper.getDeviceAppInfos
 import com.mindful.android.helpers.device.NewActivitiesLaunchHelper
@@ -115,6 +116,10 @@ class FgMethodCallHandler(
 
             "getDeviceInfo" -> {
                 result.success(AppUtils.getDeviceInfoMap(context))
+            }
+
+            "getTrustedTimeInfo" -> {
+                result.success(MonotonicClockHelper.getTrustedTimeInfoMap(context))
             }
 
             "getDeviceAppsInfo" -> {

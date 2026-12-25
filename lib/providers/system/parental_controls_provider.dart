@@ -13,6 +13,7 @@ import 'package:mindful/core/database/adapters/time_of_day_adapter.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/extensions/ext_date_time.dart';
 import 'package:mindful/core/services/drift_db_service.dart';
+import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/core/utils/default_models_utils.dart';
 
 /// A Riverpod state notifier provider that manages [ParentalControls]
@@ -22,14 +23,38 @@ final parentalControlsProvider =
 );
 
 class ParentalControlsNotifier extends StateNotifier<ParentalControls> {
-  /// Returns `TRUE` if the time now is between the uninstall window otherwise `FALSE`.
-  bool get isBetweenUninstallWindow => DateTime.now().isBetweenTod(
+  int _trustedClockDriftMs = 0;
+  bool _isClockTampered = false;
+
+  /// Returns trusted current DateTime derived from the native monotonic clock anchor
+  /// so changing device time to 12:00 AM cannot open tamper/invincible windows (#201, #296).
+  DateTime get trustedNow => DateTime.fromMillisecondsSinceEpoch(
+        DateTime.now().millisecondsSinceEpoch - _trustedClockDriftMs,
+      );
+
+  bool get isClockTampered => _isClockTampered;
+
+  /// Refreshes trusted monotonic time offset from native Android.
+  Future<void> refreshTrustedTime() async {
+    final info = await MethodChannelService.instance.getTrustedTimeInfo();
+    _trustedClockDriftMs = (info['driftMs'] as num?)?.toInt() ?? 0;
+    _isClockTampered = (info['isClockTampered'] as bool?) ?? false;
+  }
+
+  /// Returns `TRUE` if the trusted time now is between the uninstall window otherwise `FALSE`.
+  /// Never returns true when manual clock tampering is detected.
+  bool get isBetweenUninstallWindow =>
+      !_isClockTampered &&
+      trustedNow.isBetweenTod(
         state.uninstallWindowTime,
         TimeOfDayAdapter.fromMinutes(state.uninstallWindowTime.toMinutes + 10),
       );
 
-  /// Returns `TRUE` if the time now is between the invincible window otherwise `FALSE`.
-  bool get isBetweenInvincibleWindow => DateTime.now().isBetweenTod(
+  /// Returns `TRUE` if the trusted time now is between the invincible window otherwise `FALSE`.
+  /// Never returns true when manual clock tampering is detected.
+  bool get isBetweenInvincibleWindow =>
+      !_isClockTampered &&
+      trustedNow.isBetweenTod(
         state.invincibleWindowTime,
         TimeOfDayAdapter.fromMinutes(state.invincibleWindowTime.toMinutes + 10),
       );
@@ -42,8 +67,9 @@ class ParentalControlsNotifier extends StateNotifier<ParentalControls> {
   Future<ParentalControls> init() async {
     final dao = DriftDbService.instance.driftDb.uniqueRecordsDao;
     state = await dao.loadParentalControls();
+    await refreshTrustedTime();
 
-    /// Listen to provider and save changes to Isar database
+    /// Listen to provider and save changes to Drift database
     addListener(
       fireImmediately: false,
       (state) => dao.saveParentalControls(state),

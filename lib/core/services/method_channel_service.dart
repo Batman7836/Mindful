@@ -89,6 +89,27 @@ class MethodChannelService {
     return time ~/ 1000;
   }
 
+  /// Retrieves monotonic-clock-backed trusted time info from native Android
+  /// to detect manual device clock tampering (#201, #276, #296).
+  Future<Map<String, dynamic>> getTrustedTimeInfo() async {
+    try {
+      final result = await _methodChannel.invokeMapMethod<String, dynamic>(
+        'getTrustedTimeInfo',
+      );
+      if (result != null) return result;
+    } catch (e) {
+      debugPrint("MethodChannelService.getTrustedTimeInfo() Error: $e");
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return {
+      'trustedWallMs': now,
+      'systemWallMs': now,
+      'elapsedRealtimeMs': 0,
+      'isClockTampered': false,
+      'driftMs': 0,
+    };
+  }
+
   /// Gets all the stored native crash logs and clears them afterward.
   Future<List<CrashLogsTableCompanion>> getNativeCrashLogs() async {
     List<CrashLogsTableCompanion> crashLogs = [];

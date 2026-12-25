@@ -22,6 +22,7 @@ import com.mindful.android.R
 import com.mindful.android.enums.DndWakeLock
 import com.mindful.android.generics.SafeServiceConnection
 import com.mindful.android.generics.ServiceBinder
+import com.mindful.android.helpers.MonotonicClockHelper
 import com.mindful.android.helpers.device.NotificationHelper
 import com.mindful.android.helpers.device.NotificationHelper.FOCUS_CHANNEL_ID
 import com.mindful.android.helpers.storage.SharedPrefsHelper
@@ -30,7 +31,6 @@ import com.mindful.android.services.quickTiles.FocusQuickTileService
 import com.mindful.android.services.tracking.MindfulTrackerService
 import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.DateTimeUtils
-import java.util.Calendar
 import kotlin.math.max
 
 class FocusSessionService : Service() {
@@ -110,14 +110,15 @@ class FocusSessionService : Service() {
 
     private fun initializeSessionTimer(session: FocusSession) {
         val isFiniteSession = session.durationSecs > 0
-        val elapsedTimeMs = System.currentTimeMillis() - session.startTimeMsEpoch
+        // Use monotonic trusted wall clock so changing system time forward cannot prematurely end Focus Mode
+        val trustedNowMs = MonotonicClockHelper.trustedNowMs(this)
+        val elapsedTimeMs = max(0L, trustedNowMs - session.startTimeMsEpoch)
 
         val timerDuration: Long = if (isFiniteSession) {
             session.durationSecs.toLong()
         } else {
-            val cal = DateTimeUtils.todToTodayCal(0)
-            cal.add(Calendar.HOUR, 24)
-            cal.timeInMillis / 1000L
+            // Cap infinite session display timer to 24 hours of duration (86,400 seconds)
+            24L * 60L * 60L
         }
 
 
