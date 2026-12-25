@@ -34,8 +34,8 @@ extension ExtDateTime on DateTime {
   /// Returns date-only for the start of the day
   DateTime get startOfDay => dateOnly;
 
-  /// Returns date-only for the end of the day
-  DateTime get endOfDay => dateOnly.add(24.hours);
+  /// Returns date-only for the end of the day (DST-safe calendar next midnight #236)
+  DateTime get endOfDay => DateTime(year, month, day + 1);
 
   /// Returns date-only range (start and end) for the day
   DateTimeRange get dayRange => DateTimeRange(start: startOfDay, end: endOfDay);
@@ -94,12 +94,18 @@ extension ExtDateTime on DateTime {
     return isAfter(start) && isBefore(end);
   }
 
-  /// Returns TRUE if the [DateTime] lies between [start] and [end] else false.
+  /// Returns TRUE if the [DateTime]'s time-of-day lies between [start] and [end] else false.
+  /// Properly handles overnight spans (e.g. 23:00 -> 07:30 evaluated at 06:00 AM #177)
+  /// and DST transitions (#236).
   bool isBetweenTod(TimeOfDayAdapter start, TimeOfDayAdapter end) {
-    final startDt = dateOnly.add(start.toMinutes.minutes);
-    final endDt = dateOnly
-        .add(end.toMinutes.minutes)
-        .add(end.toMinutes < start.toMinutes ? 24.hours : 0.seconds);
-    return isBetween(startDt, endDt);
+    final startMin = start.toMinutes;
+    final endMin = end.toMinutes;
+    if (startMin == endMin) return false;
+
+    final nowMin = (hour * 60) + minute;
+    if (endMin < startMin) {
+      return nowMin >= startMin || nowMin < endMin;
+    }
+    return nowMin >= startMin && nowMin < endMin;
   }
 }

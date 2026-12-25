@@ -57,9 +57,11 @@ class DynamicRecordsDao extends DatabaseAccessor<AppDatabase>
   /// contains one [UsageModel] for each day of week.
   Future<(bool, Map<DateTime, UsageModel>)> fetchWeeklyDeviceUsage({
     required m.DateTimeRange weekRange,
+    List<String> excludedApps = const [],
   }) async {
     // Initialize the Map with 7 days of the week
     final usageMap = generateEmptyWeekUsage(weekRange.start);
+    final excludedSet = excludedApps.toSet();
 
     // Query the database
     final results = await (select(appUsageTable)
@@ -67,8 +69,9 @@ class DynamicRecordsDao extends DatabaseAccessor<AppDatabase>
               (e) => e.date.isBetweenValues(weekRange.start, weekRange.end)))
         .get();
 
-    // Map the results
+    // Map the results, skipping excluded apps (#225)
     for (var appUsage in results) {
+      if (excludedSet.contains(appUsage.packageName)) continue;
       usageMap.update(
         appUsage.date,
         (v) => v + UsageModel.fromAppUsage(appUsage),
@@ -77,6 +80,30 @@ class DynamicRecordsDao extends DatabaseAccessor<AppDatabase>
     }
 
     return (results.isNotEmpty, usageMap);
+  }
+
+  /// Fetches aggregated per-app usage across an arbitrary custom date range (#292, #77),
+  /// respecting [excludedApps] (#225).
+  Future<Map<String, UsageModel>> fetchAggregatedAppsUsageForRange({
+    required DateTime start,
+    required DateTime end,
+    List<String> excludedApps = const [],
+  }) async {
+    final excludedSet = excludedApps.toSet();
+    final results = await (select(appUsageTable)
+          ..where((e) => e.date.isBetweenValues(start, end)))
+        .get();
+
+    final aggregated = <String, UsageModel>{};
+    for (final row in results) {
+      if (excludedSet.contains(row.packageName)) continue;
+      aggregated.update(
+        row.packageName,
+        (prev) => prev + UsageModel.fromAppUsage(row),
+        ifAbsent: () => UsageModel.fromAppUsage(row),
+      );
+    }
+    return aggregated;
   }
 
   /// Loads Map of [String] package name and the respective [UsageModel] for the given date

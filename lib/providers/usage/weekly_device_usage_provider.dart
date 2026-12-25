@@ -19,17 +19,19 @@ import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/core/utils/date_time_utils.dart';
 import 'package:mindful/core/utils/provider_utils.dart';
 import 'package:mindful/models/usage_model.dart';
+import 'package:mindful/providers/shared_unique_data_provider.dart';
 import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
 
 /// Provides aggregated device usage based on day for current week.
 /// This includes screen time, wifi usage, and mobile usage
 ///
-/// For all apps on device
+/// For all non-excluded apps on device (#225)
 final weeklyDeviceUsageProvider = StateNotifierProvider.family<
     WeeklyDeviceUsageNotifier, Map<DateTime, UsageModel>, DateTimeRange>(
   (ref, dateRange) => WeeklyDeviceUsageNotifier(
     dateRange,
     ref.watch(todaysAppsUsageProvider).value ?? {},
+    ref.watch(sharedUniqueDataProvider.select((v) => v.excludedApps)),
   ),
 );
 
@@ -37,8 +39,9 @@ class WeeklyDeviceUsageNotifier
     extends StateNotifier<Map<DateTime, UsageModel>> {
   final DateTimeRange range;
   final Map<String, UsageModel> todaysUsage;
+  final List<String> excludedApps;
 
-  WeeklyDeviceUsageNotifier(this.range, this.todaysUsage)
+  WeeklyDeviceUsageNotifier(this.range, this.todaysUsage, this.excludedApps)
       : super(generateEmptyWeekUsage(range.start)) {
     refreshUsage();
   }
@@ -46,7 +49,10 @@ class WeeklyDeviceUsageNotifier
   void refreshUsage() async {
     final (haveUsage, cache) = await DriftDbService
         .instance.driftDb.dynamicRecordsDao
-        .fetchWeeklyDeviceUsage(weekRange: range);
+        .fetchWeeklyDeviceUsage(
+      weekRange: range,
+      excludedApps: excludedApps,
+    );
 
     /// Only reload todays usage if needed
     if (cache.containsKey(dateToday)) {

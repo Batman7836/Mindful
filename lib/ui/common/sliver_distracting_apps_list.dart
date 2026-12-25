@@ -59,10 +59,11 @@ class _SliverDistractingAppsListState
     Iterable<String> selected,
     Iterable<String> unselected,
   ) async {
-    /// Find valid packages
+    /// Find valid packages (allow deselecting even if an app became a default launcher/impSysApp #244)
     final appInfos = ref.read(appsInfoProvider).valueOrNull;
-    final validPackages = (select ? unselected : selected)
-        .where((e) => (appInfos?[e]?.isImpSysApp ?? true) == false);
+    final validPackages = select
+        ? unselected.where((e) => (appInfos?[e]?.isImpSysApp ?? true) == false)
+        : selected;
 
     /// Select/Deselect them
     for (var package in validPackages) {
@@ -145,8 +146,10 @@ class _SliverDistractingAppsListState
                           )
                         : appInfo != null
                             ? DefaultListTile(
-                                isSelected:
-                                    appInfo.isImpSysApp ? null : isSelected,
+                                // Show checkbox when already selected even if app became default launcher (#244)
+                                isSelected: (appInfo.isImpSysApp && !isSelected)
+                                    ? null
+                                    : isSelected,
                                 color: Theme.of(context)
                                     .colorScheme
                                     .surfaceContainerLow,
@@ -159,8 +162,8 @@ class _SliverDistractingAppsListState
                                     ApplicationIcon(appInfo: appInfo, size: 16),
                                 titleText: appInfo.name,
                                 onPressed: () {
-                                  /// If app is important system app
-                                  if (appInfo.isImpSysApp) {
+                                  /// Prevent ADDING an important system app, but ALWAYS allow REMOVING it (#244)
+                                  if (appInfo.isImpSysApp && !isSelected) {
                                     context.showSnackAlert(
                                       context.locale
                                           .imp_distracting_apps_snack_alert,

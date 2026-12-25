@@ -129,10 +129,13 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
   void setSessionSuccessCallback(VoidCallback callback) =>
       _sessionSuccessCallback = callback;
 
-  /// set the duration for the session
+  /// set the duration for the session (auto-disables enforceSession on infinite duration #278)
   void setSessionDuration(int durationSec) {
     state = state.copyWith(
-      focusProfile: state.focusProfile.copyWith(sessionDuration: durationSec),
+      focusProfile: state.focusProfile.copyWith(
+        sessionDuration: durationSec,
+        enforceSession: durationSec > 0 ? state.focusProfile.enforceSession : false,
+      ),
     );
 
     _updateFocusProfileInDb();
@@ -147,10 +150,13 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
     _updateFocusProfileInDb();
   }
 
-  /// Enables or disables enforced mode for session.
+  /// Enables or disables enforced mode for session (only allowed for finite sessions #278).
   void setEnforceFocus(bool shouldEnforce) async {
+    final effectiveEnforce =
+        state.focusProfile.sessionDuration > 0 ? shouldEnforce : false;
     state = state.copyWith(
-      focusProfile: state.focusProfile.copyWith(enforceSession: shouldEnforce),
+      focusProfile:
+          state.focusProfile.copyWith(enforceSession: effectiveEnforce),
     );
 
     _updateFocusProfileInDb();

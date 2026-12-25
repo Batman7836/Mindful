@@ -113,14 +113,15 @@ class SliverHeatMapCalendarState extends State<SliverHeatMapCalendar> {
   List<Widget> _buildDayWidgets(int maxHeatmapValue) {
     final totalDaysInMonth = _selectedDate.daysInMonth;
 
-    // Get the first day of the month to align the days correctly
+    // Get the first day of the month to align the days correctly.
+    // AppConstants.daysShort starts on Monday (DateTime.monday == 1 -> 0 leading blanks, Sunday == 7 -> 6 blanks) (#268).
     int firstWeekdayOfMonth =
         DateTime(_selectedDate.year, _selectedDate.month, 1).weekday;
 
     List<Widget> dayWidgets = [];
 
     // Add empty boxes for the days before the 1st of the month
-    for (int i = 0; i < firstWeekdayOfMonth % 7; i++) {
+    for (int i = 0; i < firstWeekdayOfMonth - 1; i++) {
       dayWidgets.add(Container()); // Empty boxes to align the start
     }
 

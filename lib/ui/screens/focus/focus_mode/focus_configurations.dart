@@ -107,11 +107,12 @@ class FocusConfigurations extends ConsumerWidget {
               context.locale.focus_profile_customization_tile_subtitle,
           content: Column(
             children: [
-              /// Enforce focus mode
+              /// Enforce focus mode (disabled for infinite sessions so users cannot get trapped #278)
               DefaultListTile(
                 position: ItemPosition.mid,
-                enabled: !isSessionActive,
-                switchValue: profile.enforceSession,
+                enabled: !isSessionActive && profile.sessionDuration > 0,
+                switchValue:
+                    profile.sessionDuration > 0 && profile.enforceSession,
                 titleText: context.locale.focus_enforce_tile_title,
                 subtitleText: context.locale.focus_enforce_tile_subtitle,
                 onPressed: () => ref
