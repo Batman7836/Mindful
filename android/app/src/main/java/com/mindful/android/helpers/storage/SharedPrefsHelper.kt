@@ -44,6 +44,7 @@ object SharedPrefsHelper {
     private const val PREF_KEY_BLOCK_WHATSAPP_UPDATES = "blockWhatsAppUpdates"
     private const val PREF_KEY_BLOCK_LINE_VOOM = "blockLineVoom"
     private const val PREF_KEY_REELS_PER_HOUR_LIMIT = "reelsPerHourLimit"
+    private const val PREF_KEY_PREVIOUS_DND_FILTER = "previousDndFilter"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -353,5 +354,14 @@ object SharedPrefsHelper {
             return it
         }
         return mUniquePrefs!!.getInt(PREF_KEY_REELS_PER_HOUR_LIMIT, 0)
+    }
+
+    fun getSetPreviousDndFilter(context: Context, filter: Int?): Int {
+        checkAndInitializeUniquePrefs(context)
+        filter?.let {
+            mUniquePrefs!!.edit().putInt(PREF_KEY_PREVIOUS_DND_FILTER, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getInt(PREF_KEY_PREVIOUS_DND_FILTER, 1) // INTERRUPTION_FILTER_ALL = 1
     }
 }

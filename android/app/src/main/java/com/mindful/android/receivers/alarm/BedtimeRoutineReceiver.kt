@@ -46,16 +46,17 @@ class BedtimeRoutineReceiver : BroadcastReceiver() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
+        when (val action = intent.action) {
             ACTION_ALERT_BEDTIME, ACTION_START_BEDTIME, ACTION_STOP_BEDTIME -> {
-                /// Schedule worker
+                // Use per-action unique work name + REPLACE so ACTION_STOP_BEDTIME is NEVER
+                // dropped by an earlier alert/start worker (#177)!
                 WorkManager.getInstance(context).enqueueUniqueWork(
-                    TAG,
-                    ExistingWorkPolicy.KEEP,
+                    "$TAG.$action",
+                    ExistingWorkPolicy.REPLACE,
                     OneTimeWorkRequest.Builder(BedtimeRoutineWorker::class.java)
                         .setInputData(
                             Data.Builder()
-                                .putString("action", intent.action)
+                                .putString("action", action)
                                 .putString(
                                     EXTRA_BEDTIME_SETTINGS_JSON,
                                     intent.extras?.getString(EXTRA_BEDTIME_SETTINGS_JSON) ?: ""
@@ -68,7 +69,6 @@ class BedtimeRoutineReceiver : BroadcastReceiver() {
         }
     }
 
-
     class BedtimeRoutineWorker(
         private val context: Context,
         params: WorkerParameters,
@@ -76,80 +76,83 @@ class BedtimeRoutineReceiver : BroadcastReceiver() {
         private val jsonBedtimeSettings = inputData.getString(EXTRA_BEDTIME_SETTINGS_JSON) ?: ""
         private val bedtimeSchedule = BedtimeSchedule.fromJson(jsonBedtimeSettings)
         private val canStartRoutineToday: Boolean =
-            bedtimeSchedule.scheduleDays[DateTimeUtils.zeroIndexedDayOfWeek()]
-
-        private val trackerServiceConn = SafeServiceConnection(
-            context = context,
-            serviceClass = MindfulTrackerService::class.java
-        )
-
+            bedtimeSchedule.scheduleDays.getOrElse(DateTimeUtils.zeroIndexedDayOfWeek()) { false }
 
         override fun doWork(): Result {
-            try {
+            return try {
                 val action = inputData.getString("action")
 
                 when (action) {
-                    ACTION_ALERT_BEDTIME -> pushAlertNotification(context.getString(R.string.bedtime_upcoming_notification_info))
+                    ACTION_ALERT_BEDTIME -> {
+                        if (canStartRoutineToday) {
+                            pushAlertNotification(context.getString(R.string.bedtime_upcoming_notification_info))
+                        }
+                    }
+
                     ACTION_START_BEDTIME -> startBedtimeRoutine()
+
                     ACTION_STOP_BEDTIME -> {
+                        // ALWAYS stop bedtime regardless of today's weekday toggle (e.g. Saturday night -> Sunday morning #177)!
                         stopBedtimeRoutine()
 
-                        // Reschedule bedtime tasks for next day
+                        // Reschedule bedtime tasks for next day (DST-safe)
                         ThreadUtils.runOnMainThread(1000L) {
                             scheduleBedtimeRoutineTasks(
-                                context,
+                                context.applicationContext,
                                 jsonBedtimeSettings
                             )
                         }
                     }
                 }
-                return Result.success()
+                Result.success()
             } catch (e: Exception) {
                 Log.e(TAG, "doWork: Error during work execution", e)
                 SharedPrefsHelper.insertCrashLogToPrefs(context, e)
-                return Result.failure()
-            } finally {
-                // Unbind service
-                trackerServiceConn.unBindService()
+                Result.failure()
             }
         }
 
         private fun startBedtimeRoutine() {
             if (!canStartRoutineToday) return
-            trackerServiceConn.setOnConnectedCallback { service: MindfulTrackerService ->
-                with(service) {
-                    getRestrictionManager.updateBedtimeApps(bedtimeSchedule.distractingApps)
-                    getLaunchTrackingManager.detectActiveAppForBedtime()
-                }
-            }
-            trackerServiceConn.startAndBind()
-
-            // Start DND if needed
-            if (bedtimeSchedule.shouldStartDnd) NotificationHelper.toggleDnd(
-                context,
-                DndWakeLock.BEDTIME_MODE,
-                true
+            val conn = SafeServiceConnection(
+                context = context.applicationContext,
+                serviceClass = MindfulTrackerService::class.java,
             )
+            // Synchronously wait for connection so updateBedtimeApps actually executes before returning (#177, #191)
+            conn.executeSyncAndUnbind(startIfNotRunning = true) { service ->
+                service.getRestrictionManager.updateBedtimeApps(bedtimeSchedule.distractingApps)
+                service.getLaunchTrackingManager.detectActiveAppForBedtime()
+            }
+
+            if (bedtimeSchedule.shouldStartDnd) {
+                NotificationHelper.toggleDnd(
+                    context,
+                    DndWakeLock.BEDTIME_MODE,
+                    true
+                )
+            }
             pushAlertNotification(context.getString(R.string.bedtime_started_notification_info))
         }
 
         private fun stopBedtimeRoutine() {
-            trackerServiceConn.setOnConnectedCallback { service: MindfulTrackerService ->
-                service.getRestrictionManager.updateBedtimeApps(
-                    null
+            val conn = SafeServiceConnection(
+                context = context.applicationContext,
+                serviceClass = MindfulTrackerService::class.java,
+            )
+            // Synchronously clear bedtimeApps so Bedtime NEVER stays stuck active (#177)!
+            conn.executeSyncAndUnbind(startIfNotRunning = false) { service ->
+                service.getRestrictionManager.updateBedtimeApps(null)
+            }
+
+            if (bedtimeSchedule.shouldStartDnd) {
+                NotificationHelper.toggleDnd(
+                    context,
+                    DndWakeLock.BEDTIME_MODE,
+                    false
                 )
             }
-            trackerServiceConn.bindService()
-
-            // Stop DND if needed
-            if (bedtimeSchedule.shouldStartDnd) NotificationHelper.toggleDnd(
-                context,
-                DndWakeLock.BEDTIME_MODE,
-                false
-            )
             pushAlertNotification(context.getString(R.string.bedtime_ended_notification_info))
         }
-
 
         private fun pushAlertNotification(alert: String) {
             val notificationManager =
@@ -176,5 +179,4 @@ class BedtimeRoutineReceiver : BroadcastReceiver() {
             )
         }
     }
-
 }

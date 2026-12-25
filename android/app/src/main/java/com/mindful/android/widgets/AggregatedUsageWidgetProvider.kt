@@ -91,9 +91,9 @@ class AggregatedUsageWidgetProvider : AppWidgetProvider() {
                 val networkStatsManager =
                     context.applicationContext.getSystemService(Context.NETWORK_STATS_SERVICE) as NetworkStatsManager
 
-                // Fetch usages
+                // Fetch usages (merged with LocalUsageStore #203, #339)
                 val screenUsageOneDay =
-                    ScreenUsageHelper.fetchAppUsageTodayTillNow(usageStatsManager)
+                    ScreenUsageHelper.fetchAppUsageTodayTillNow(usageStatsManager, context)
                 val mobileUsageOneDay =
                     NetworkUsageHelper.fetchNetworkUsageForTodayTillNow(
                         networkStatsManager,
@@ -114,17 +114,20 @@ class AggregatedUsageWidgetProvider : AppWidgetProvider() {
                 var mobileUsageKbs = 0L
                 var screenTimeSec = 0L
 
-                // Fetch set of all launchable apps
-                val launchableApps = packageManager.queryIntentActivities(
+                // Fetch set of all unique launchable apps (prevent double-counting multi-activity apps #225)
+                val seenPackages = HashSet<String>()
+                packageManager.queryIntentActivities(
                     Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
                     0
                 ).forEach { appInfo ->
+                    val packageName = appInfo.activityInfo.packageName
+                    if (!seenPackages.add(packageName)) return@forEach
+
                     val appUid = appInfo.activityInfo.applicationInfo?.uid
                     mobileUsageKbs += mobileUsageOneDay.getOrDefault(appUid, 0L)
                     wifiUsageKbs += wifiUsageOneDay.getOrDefault(appUid, 0L)
 
                     // skip excluded apps
-                    val packageName = appInfo.activityInfo.packageName
                     if (!excludedApps.contains(packageName)) {
                         screenTimeSec += screenUsageOneDay.getOrDefault(packageName, 0L)
                     }

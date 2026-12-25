@@ -193,24 +193,21 @@ class RestrictionManager(
         }
 
 
-        /// Check group's active period
-        restrictionGroups[restriction.associatedGroupId]?.let {
-            if (it.activePeriodStart != it.activePeriodEnd) {
+        /// Check ALL matching groups' active periods (#295)
+        for (group in findMatchingGroups(restriction.appPackage, restriction.associatedGroupId)) {
+            if (group.activePeriodStart != group.activePeriodEnd) {
                 val state = RestrictionState(
                     type = RestrictionType.GROUP_ACTIVE_PERIOD,
-                    groupName = it.groupName,
+                    groupName = group.groupName,
                 )
-                /// Outside active period
-                if (DateTimeUtils.isTimeOutsideTODs(it.activePeriodStart, it.activePeriodEnd)) {
+                if (DateTimeUtils.isTimeOutsideTODs(group.activePeriodStart, group.activePeriodEnd)) {
                     Log.d(
                         TAG,
-                        "evaluateActivePeriodLimit: ${it.groupName} group's active period is over"
+                        "evaluateActivePeriodLimit: ${group.groupName} group's active period is over"
                     )
                     return state
-                }
-                /// Launched between active period calculate expiration time
-                else {
-                    val willOverInMs = DateTimeUtils.todDifferenceFromNow(it.activePeriodEnd)
+                } else {
+                    val willOverInMs = DateTimeUtils.todDifferenceFromNow(group.activePeriodEnd)
                     futureState.add(state.copy(timeLeftMillis = willOverInMs))
                 }
             }
@@ -258,9 +255,8 @@ class RestrictionManager(
         }
 
 
-        /// Check group's timer ran out
-        restrictionGroups[restriction.associatedGroupId]?.let { group ->
-            // If group is already restricted
+        /// Check ALL matching groups' timers (#295)
+        for (group in findMatchingGroups(restriction.appPackage, restriction.associatedGroupId)) {
             if (alreadyRestrictedGroups.containsKey(group.id)) {
                 return alreadyRestrictedGroups[group.id]
             }
@@ -268,9 +264,8 @@ class RestrictionManager(
             if (group.timerSec > 0) {
                 val groupScreenTimeSec = group.distractingApps.sumOf { screenUsage[it] ?: 0 }
 
-                /// group timer ran out
                 if (groupScreenTimeSec >= group.timerSec) {
-                    Log.d(TAG, "evaluateScreenTimeLimit: App's timer is over")
+                    Log.d(TAG, "evaluateScreenTimeLimit: Group ${group.groupName}'s timer is over")
                     val state = RestrictionState(
                         type = RestrictionType.GROUP_TIMER,
                         screenTimeUsed = groupScreenTimeSec,
@@ -282,7 +277,6 @@ class RestrictionManager(
                     alreadyRestrictedGroups[group.id] = state
                     return state
                 } else {
-                    /// group timer left so add expiration timestamp
                     val leftAppLimitMs = (group.timerSec - groupScreenTimeSec) * 1000L
                     futureStates.add(
                         RestrictionState(

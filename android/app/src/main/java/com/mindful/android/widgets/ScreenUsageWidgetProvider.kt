@@ -92,9 +92,9 @@ class ScreenUsageWidgetProvider : AppWidgetProvider() {
                     0
                 ).map { it.activityInfo.packageName }.toSet()
 
-                // Filter
+                // Filter (merged with LocalUsageStore & excluding excludedApps #225, #339)
                 val usageMap =
-                    ScreenUsageHelper.fetchAppUsageTodayTillNow(usageStatsManager).filter {
+                    ScreenUsageHelper.fetchAppUsageTodayTillNow(usageStatsManager, context).filter {
                         launchableApps.contains(it.key) && !excludedApps.contains(it.key)
                     }
 

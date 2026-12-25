@@ -225,6 +225,14 @@ object NotificationHelper {
                     return
                 }
 
+                // Preserve user's pre-existing DND interruption filter before Mindful enables DND (#261)
+                if (currentLock == DndWakeLock.NONE) {
+                    SharedPrefsHelper.getSetPreviousDndFilter(
+                        context,
+                        notificationManager.currentInterruptionFilter
+                    )
+                }
+
                 /// Otherwise start DND
                 notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
                 SharedPrefsHelper.getSetDndWakeLock(context, featureLock)
@@ -237,9 +245,16 @@ object NotificationHelper {
                     return
                 }
 
-                notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+                // Restore user's pre-existing DND state instead of blindly disabling DND (#261)
+                val previousFilter = SharedPrefsHelper.getSetPreviousDndFilter(context, null)
+                val targetFilter = if (previousFilter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN) {
+                    previousFilter
+                } else {
+                    NotificationManager.INTERRUPTION_FILTER_ALL
+                }
+                notificationManager.setInterruptionFilter(targetFilter)
                 SharedPrefsHelper.getSetDndWakeLock(context, DndWakeLock.NONE)
-                Log.d(TAG, "toggleDnd: DND mode stopped by $featureLock")
+                Log.d(TAG, "toggleDnd: DND mode restored to filter=$targetFilter by $featureLock")
             }
         } else {
             Log.d(TAG, "toggleDnd: Do not have permission to modify DND mode")

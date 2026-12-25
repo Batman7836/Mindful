@@ -70,17 +70,17 @@ class MidnightResetReceiver : BroadcastReceiver() {
         private val context: Context,
         params: WorkerParameters,
     ) : Worker(context, params) {
-        private val mTrackerServiceConn = SafeServiceConnection(
-            context = context,
-            serviceClass = MindfulTrackerService::class.java,
-        )
-
 
         override fun doWork(): Result {
             try {
-                // Let tracking service know about midnight reset
-                mTrackerServiceConn.setOnConnectedCallback { service: MindfulTrackerService -> service.onMidnightReset() }
-                mTrackerServiceConn.bindService()
+                // Synchronously invoke onMidnightReset so launch counters & cached timers ALWAYS reset overnight (#286)
+                val conn = SafeServiceConnection(
+                    context = context.applicationContext,
+                    serviceClass = MindfulTrackerService::class.java,
+                )
+                conn.executeSyncAndUnbind(startIfNotRunning = false) { service ->
+                    service.onMidnightReset()
+                }
 
                 // Let accessibility service know about midnight reset
                 if (Utils.isServiceRunning(context, MindfulAccessibilityService::class.java)) {
@@ -104,8 +104,7 @@ class MidnightResetReceiver : BroadcastReceiver() {
                 SharedPrefsHelper.insertCrashLogToPrefs(context, e)
                 return Result.failure()
             } finally {
-                // Unbind service and schedule task for the next day
-                mTrackerServiceConn.unBindService()
+                // Schedule task for the next day (DST-safe & custom reset time aware)
                 scheduleMidnightResetTask(context, false)
             }
         }
