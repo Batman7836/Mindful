@@ -10,11 +10,14 @@
   ~  */
   -->
 
+<!--
+  Use feedbackGeneric instead of feedbackAllMask and omit deprecated canRequestEnhancedWebAccessibility
+  so banking apps checking FEEDBACK_SPOKEN (TalkBack/VoiceOver) do not falsely flag Mindful (#343).
+-->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeWindowsChanged|typeWindowStateChanged|typeViewScrolled"
-    android:accessibilityFeedbackType="feedbackAllMask"
-    android:accessibilityFlags="flagDefault|flagIncludeNotImportantViews|flagRequestEnhancedWebAccessibility|flagReportViewIds|flagRetrieveInteractiveWindows"
-    android:canRequestEnhancedWebAccessibility="true"
+    android:accessibilityEventTypes="typeWindowsChanged|typeWindowStateChanged|typeViewScrolled|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault|flagIncludeNotImportantViews|flagReportViewIds|flagRetrieveInteractiveWindows"
     android:canRetrieveWindowContent="true"
     android:description="@string/accessibility_description"
-    android:notificationTimeout="0" />
+    android:notificationTimeout="100" />

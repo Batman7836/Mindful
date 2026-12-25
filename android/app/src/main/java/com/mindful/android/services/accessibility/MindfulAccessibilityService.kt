@@ -20,6 +20,7 @@ import android.net.Uri
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SCROLLED
+import android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
 import android.view.accessibility.AccessibilityEvent.TYPE_WINDOWS_CHANGED
 import android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
 import android.view.accessibility.AccessibilityNodeInfo
@@ -62,7 +63,27 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         private val desiredEvents = setOf(
             TYPE_WINDOWS_CHANGED,
             TYPE_WINDOW_STATE_CHANGED,
-            TYPE_VIEW_SCROLLED
+            TYPE_VIEW_SCROLLED,
+            TYPE_WINDOW_CONTENT_CHANGED,
+        )
+
+        // Known browser packages added as fallback in case OEM queryIntentActivities omits them (#289, #314, #327)
+        private val knownFallbackBrowserPackages = setOf(
+            "org.mozilla.firefox",
+            "org.mozilla.firefox_beta",
+            "org.mozilla.fenix",
+            "org.mozilla.focus",
+            "io.github.forkmaintainers.iceraven",
+            "company.thebrowser.arc",
+            "com.opera.mini.native",
+            "com.opera.browser",
+            "com.opera.gx",
+            "com.android.chrome",
+            "com.brave.browser",
+            "com.microsoft.emmx",
+            "com.duckduckgo.mobile.android",
+            "com.sec.android.app.sbrowser",
+            "org.torproject.torbrowser",
         )
 
         private val browserPackages = mutableSetOf<String>()
@@ -74,6 +95,8 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
     // Fixed thread pool for parallel event processing
     private val executorService: ExecutorService = Executors.newFixedThreadPool(4)
     private val throttler: Throttler = Throttler(500L)
+    @Volatile
+    private var lastContentChangedMs: Long = 0L
     private val deviceAppsChangedReceiver: DeviceAppsChangedReceiver =
         DeviceAppsChangedReceiver(onAppsChanged = { packageName, isAdded, isReplacing ->
             if (!isAdded && !isReplacing) {
@@ -162,6 +185,19 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
             if (!desiredEvents.contains(event.eventType) || executorService.isShutdown) return
 
             val eventPackageName = event.packageName?.toString() ?: ""
+
+            // Battery-efficient throttle for noisy TYPE_WINDOW_CONTENT_CHANGED events:
+            // only process when package is a monitored browser, shorts platform, or tamper screen,
+            // and at most once per 350ms.
+            if (event.eventType == TYPE_WINDOW_CONTENT_CHANGED) {
+                val isRelevant = eventPackageName in browserPackages ||
+                    eventPackageName in shortsPlatformPackages ||
+                    eventPackageName in devicePlatformPackages
+                if (!isRelevant) return
+                val nowElapsed = android.os.SystemClock.elapsedRealtime()
+                if (nowElapsed - lastContentChangedMs < 350L) return
+                lastContentChangedMs = nowElapsed
+            }
 
             executorService.submit {
                 // Collect ALL visible application windows to catch floating windows, Samsung Pop-up View,
@@ -325,11 +361,16 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                 devicePlatformPackages.addAll(TamperProtectionMatcher.INSTALLER_PACKAGES)
             }
 
-            // Fetch installed browser packages
+            // Fetch installed browser packages + known modern browsers (Firefox, Arc Search, Opera Mini #327, #289, #314)
             val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("http://www.google.com"))
             pm.queryIntentActivities(browserIntent, PackageManager.MATCH_ALL).forEach {
                 browserPackages.add(it.activityInfo.packageName)
             }
+            val httpsIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com"))
+            pm.queryIntentActivities(httpsIntent, PackageManager.MATCH_ALL).forEach {
+                browserPackages.add(it.activityInfo.packageName)
+            }
+            browserPackages.addAll(knownFallbackBrowserPackages)
 
             wellbeing.blockedFeatures.forEach { feature ->
                 when (feature) {

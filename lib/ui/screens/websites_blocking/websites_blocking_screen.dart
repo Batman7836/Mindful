@@ -30,7 +30,18 @@ import 'package:mindful/ui/transitions/default_hero.dart';
 class WebsitesBlockingScreen extends ConsumerWidget {
   const WebsitesBlockingScreen({super.key});
 
-  void _turnNsfwBlockerOn(BuildContext context, WidgetRef ref) async {
+  void _toggleNsfwBlocker(
+    BuildContext context,
+    WidgetRef ref,
+    bool currentlyEnabled,
+  ) async {
+    if (currentlyEnabled) {
+      // Re-sync settings to native if user taps while active (#332), and allow turning off
+      // only if not locked by invincible/parental mode.
+      ref.read(wellBeingProvider.notifier).switchBlockNsfwSites();
+      return;
+    }
+
     final isConfirm = await showConfirmationDialog(
       context: context,
       icon: FluentIcons.video_prohibited_20_filled,
@@ -76,12 +87,13 @@ class WebsitesBlockingScreen extends ConsumerWidget {
             DefaultHero(
               tag: HeroTags.blockNsfwTileTag,
               child: DefaultListTile(
-                enabled: haveAccessibilityPermission && !blockNsfwSites,
+                enabled: haveAccessibilityPermission,
                 leadingIcon: FluentIcons.video_prohibited_20_regular,
                 titleText: context.locale.block_nsfw_title,
                 subtitleText: context.locale.block_nsfw_subtitle,
                 switchValue: blockNsfwSites,
-                onPressed: () => _turnNsfwBlockerOn(context, ref),
+                onPressed: () =>
+                    _toggleNsfwBlocker(context, ref, blockNsfwSites),
               ),
             ).sliver,
 

@@ -29,16 +29,16 @@ class WellBeingNotifier extends StateNotifier<Wellbeing> {
     _init();
   }
 
-  /// Initializes the well-being settings by loading them from the database and setting up a listener to save changes.
+  /// Initializes the well-being settings by loading them from the database and syncing to native.
   void _init() async {
     _dao = DriftDbService.instance.driftDb.uniqueRecordsDao;
     state = await _dao.loadWellBeingSettings();
 
-    if (MethodChannelService.instance.isSelfRestart) {
-      await MethodChannelService.instance.updateWellBeingSettings(state);
-    }
+    // Always sync loaded Wellbeing settings to native SharedPrefs on startup so
+    // backup-restored / reinstalled state (e.g. blockNsfwSites #332) takes effect immediately.
+    await MethodChannelService.instance.updateWellBeingSettings(state);
 
-    /// Listen to provider and save changes to Isar database and platform service
+    /// Listen to provider and save changes to Drift database and platform service
     addListener(
       fireImmediately: false,
       (state) {
