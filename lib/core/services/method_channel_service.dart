@@ -128,6 +128,24 @@ class MethodChannelService {
     }
   }
 
+  /// Syncs tamper protection & installer blocking flags to native Accessibility Service (#265, #183).
+  Future<bool> updateTamperProtectionSettings({
+    required bool tamperProtectionEnabled,
+    required bool blockNewAppInstalls,
+  }) async {
+    try {
+      return await _methodChannel
+              .invokeMethod<bool>('updateTamperProtectionSettings', {
+            'tamperProtectionEnabled': tamperProtectionEnabled,
+            'blockNewAppInstalls': blockNewAppInstalls,
+          }) ??
+          false;
+    } catch (e) {
+      debugPrint("MethodChannelService.updateTamperProtectionSettings() Error: $e");
+      return false;
+    }
+  }
+
   /// Gets all the stored native crash logs and clears them afterward.
   Future<List<CrashLogsTableCompanion>> getNativeCrashLogs() async {
     List<CrashLogsTableCompanion> crashLogs = [];

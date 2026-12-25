@@ -252,9 +252,6 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
     ) {
         try {
             when (packageName) {
-                in devicePlatformPackages ->
-                    deviceFeaturesManager.blockFeatures(packageName, node, wellBeing)
-
                 in shortsPlatformPackages ->
                     shortsPlatformManager.blockDistraction(packageName, node, wellBeing)
 
@@ -317,9 +314,15 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
             shortsPlatformPackages.clear()
             val pm = packageManager
 
-            // Check admin and add settings to blocked packages
-            if (PermissionsHelper.getAndAskAdminPermission(this, false)) {
-                devicePlatformPackages.add(SETTINGS_PACKAGE)
+            // Always monitor Settings, OEM Process Managers, and Installers when tamper protection
+            // or new-app install blocking is active — completely independent of Wellbeing blockers (#265, #178, #183, #287).
+            val isTamperActive = PermissionsHelper.getAndAskAdminPermission(this, false) ||
+                SharedPrefsHelper.getSetTamperProtectionEnabled(this, null)
+            if (isTamperActive) {
+                devicePlatformPackages.addAll(TamperProtectionMatcher.MONITORED_TAMPER_PACKAGES)
+            }
+            if (SharedPrefsHelper.getSetBlockNewAppInstalls(this, null)) {
+                devicePlatformPackages.addAll(TamperProtectionMatcher.INSTALLER_PACKAGES)
             }
 
             // Fetch installed browser packages

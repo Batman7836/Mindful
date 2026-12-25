@@ -130,6 +130,26 @@ class FgMethodCallHandler(
                 result.success(true)
             }
 
+            "updateTamperProtectionSettings" -> {
+                val tamperEnabled: Boolean = call.argument("tamperProtectionEnabled") ?: false
+                val blockInstalls: Boolean = call.argument("blockNewAppInstalls") ?: false
+                SharedPrefsHelper.getSetTamperProtectionEnabled(context, tamperEnabled)
+                SharedPrefsHelper.getSetBlockNewAppInstalls(context, blockInstalls)
+                if (Utils.isServiceRunning(context, com.mindful.android.services.accessibility.MindfulAccessibilityService::class.java)) {
+                    runCatching {
+                        context.startService(
+                            Intent(
+                                context.applicationContext,
+                                com.mindful.android.services.accessibility.MindfulAccessibilityService::class.java
+                            ).setAction(
+                                com.mindful.android.services.accessibility.MindfulAccessibilityService.ACTION_TAMPER_PROTECTION_CHANGED
+                            )
+                        )
+                    }
+                }
+                result.success(true)
+            }
+
             "getDeviceAppsInfo" -> {
                 getDeviceAppInfos(
                     context = context,
