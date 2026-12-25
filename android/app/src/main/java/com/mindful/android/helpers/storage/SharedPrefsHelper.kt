@@ -45,6 +45,7 @@ object SharedPrefsHelper {
     private const val PREF_KEY_BLOCK_LINE_VOOM = "blockLineVoom"
     private const val PREF_KEY_REELS_PER_HOUR_LIMIT = "reelsPerHourLimit"
     private const val PREF_KEY_PREVIOUS_DND_FILTER = "previousDndFilter"
+    private const val PREF_KEY_ADVANCED_CONFIG_JSON = "advancedConfigJson"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -363,5 +364,19 @@ object SharedPrefsHelper {
             return it
         }
         return mUniquePrefs!!.getInt(PREF_KEY_PREVIOUS_DND_FILTER, 1) // INTERRUPTION_FILTER_ALL = 1
+    }
+
+    fun getSetAdvancedConfigJson(context: Context, json: String?): String {
+        checkAndInitializeUniquePrefs(context)
+        if (json == null) {
+            return mUniquePrefs!!.getString(PREF_KEY_ADVANCED_CONFIG_JSON, "{}") ?: "{}"
+        }
+        mUniquePrefs!!.edit().putString(PREF_KEY_ADVANCED_CONFIG_JSON, json).apply()
+        return json
+    }
+
+    fun readAdvancedConfigObject(context: Context): JSONObject {
+        return runCatching { JSONObject(getSetAdvancedConfigJson(context, null)) }
+            .getOrDefault(JSONObject())
     }
 }

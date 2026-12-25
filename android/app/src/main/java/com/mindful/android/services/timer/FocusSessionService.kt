@@ -160,6 +160,13 @@ class FocusSessionService : Service() {
     }
 
 
+    fun pauseOrResumeFocusSession(shouldPause: Boolean) {
+        if (::mNotificationTimer.isInitialized) {
+            if (shouldPause) mNotificationTimer.pauseTimer()
+            else mNotificationTimer.resumeTimer()
+        }
+    }
+
     fun giveUpOrStopFocusSession(isTheSessionSuccessful: Boolean) {
         if (session?.toggleDnd == true) {
             NotificationHelper.toggleDnd(this, DndWakeLock.FOCUS_MODE, false)

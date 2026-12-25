@@ -140,8 +140,13 @@ class MindfulVpnService : VpnService() {
                     tunnel.configureBlocking(false)
 
                     val builder = this@MindfulVpnService.Builder()
-                    builder.addAddress("192.168.0.0", 24)
+                    // Use valid RFC 6598 host address + IPv6 blackhole route so IPv6 cannot leak (#284)
+                    builder.addAddress("10.111.222.1", 32)
                     builder.addRoute("0.0.0.0", 0)
+                    runCatching {
+                        builder.addAddress("fd00:1:fd00:1::1", 128)
+                        builder.addRoute("::", 0)
+                    }
 
                     // Add blocked app's packages
                     for (packageName in mBlockedApps) {

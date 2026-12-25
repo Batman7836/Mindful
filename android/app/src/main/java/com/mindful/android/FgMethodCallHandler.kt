@@ -150,6 +150,63 @@ class FgMethodCallHandler(
                 result.success(true)
             }
 
+            "syncAdvancedConfig" -> {
+                val json: String = call.arguments() ?: "{}"
+                SharedPrefsHelper.getSetAdvancedConfigJson(context, json)
+                runCatching {
+                    val obj = org.json.JSONObject(json)
+                    if (obj.has("dayResetTodMinutes")) {
+                        SharedPrefsHelper.getSetDayResetTodMinutes(context, obj.optInt("dayResetTodMinutes", 0))
+                        com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleMidnightResetTask(context, false)
+                    }
+                    if (obj.has("disableVibration")) {
+                        SharedPrefsHelper.getSetDisableVibration(context, obj.optBoolean("disableVibration", false))
+                    }
+                    if (obj.has("blockWhatsAppUpdates")) {
+                        SharedPrefsHelper.getSetBlockWhatsAppUpdates(context, obj.optBoolean("blockWhatsAppUpdates", false))
+                    }
+                    if (obj.has("blockLineVoom")) {
+                        SharedPrefsHelper.getSetBlockLineVoom(context, obj.optBoolean("blockLineVoom", false))
+                    }
+                    if (obj.has("reelsPerHourLimit")) {
+                        SharedPrefsHelper.getSetReelsPerHourLimit(context, obj.optInt("reelsPerHourLimit", 0))
+                    }
+                    if (obj.has("blockNewAppInstalls")) {
+                        SharedPrefsHelper.getSetBlockNewAppInstalls(context, obj.optBoolean("blockNewAppInstalls", false))
+                    }
+                    if (obj.has("newAppPolicyMode")) {
+                        SharedPrefsHelper.getSetNewAppPolicyMode(context, obj.optInt("newAppPolicyMode", 0))
+                    }
+                    if (obj.has("newAppDefaultTimerSec")) {
+                        SharedPrefsHelper.getSetNewAppDefaultTimerSec(context, obj.optInt("newAppDefaultTimerSec", 900))
+                    }
+                }
+                (activity as? MainActivity)?.applyRecentsAndLockscreenPrefs()
+                if (Utils.isServiceRunning(context, com.mindful.android.services.accessibility.MindfulAccessibilityService::class.java)) {
+                    runCatching {
+                        context.startService(
+                            Intent(
+                                context.applicationContext,
+                                com.mindful.android.services.accessibility.MindfulAccessibilityService::class.java
+                            ).setAction(
+                                com.mindful.android.services.accessibility.MindfulAccessibilityService.ACTION_TAMPER_PROTECTION_CHANGED
+                            )
+                        )
+                    }
+                }
+                result.success(true)
+            }
+
+            "pauseResumeFocusSession" -> {
+                val shouldPause: Boolean = call.arguments() ?: false
+                focusServiceConn.service?.pauseOrResumeFocusSession(shouldPause)
+                result.success(true)
+            }
+
+            "getVpnStatus" -> {
+                result.success(Utils.isServiceRunning(context, MindfulVpnService::class.java))
+            }
+
             "getDeviceAppsInfo" -> {
                 getDeviceAppInfos(
                     context = context,

@@ -34,11 +34,14 @@ class EmergencyPauseService : Service() {
             context = this,
             serviceClass = MindfulTrackerService::class.java
         )
+        val configuredSec = SharedPrefsHelper.readAdvancedConfigObject(this)
+            .optLong("emergencyDurationSec", DEFAULT_EMERGENCY_PASS_PERIOD_SECONDS)
+            .coerceIn(30L, 60L * 60L)
         mNotificationTimer = NotificationTimer(
             context = this,
             ongoingPendingIntent = AppUtils.getPendingIntentForMindfulUri(this),
             title = getString(R.string.emergency_pause_notification_title),
-            timerDurationSeconds = DEFAULT_EMERGENCY_PASS_PERIOD_SECONDS,
+            timerDurationSeconds = configuredSec,
             notificationId = EMERGENCY_PAUSE_SERVICE_NOTIFICATION_ID,
             notificationChannelId = CRITICAL_CHANNEL_ID,
             onTicked = { remainingTime ->

@@ -3,6 +3,7 @@ package com.mindful.android.services.tracking
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
@@ -14,9 +15,11 @@ import android.widget.TextView
 import androidx.annotation.MainThread
 import com.mindful.android.R
 import com.mindful.android.enums.RestrictionType
+import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.models.RestrictionState
 import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.DateTimeUtils
+import com.mindful.android.utils.JsonUtils
 import com.mindful.android.utils.MindfulQuotes
 import com.mindful.android.utils.ThreadUtils
 
@@ -76,18 +79,32 @@ object OverlayBuilder {
         val inflater = LayoutInflater.from(context)
         val sheetView = inflater.inflate(R.layout.overlay_full_screen_layout, null)
 
-        // Set quote and author
+        val advConfig = SharedPrefsHelper.readAdvancedConfigObject(context)
+        val disableQuotes = advConfig.optBoolean("disableQuotes", false)
+        val customBlockMsg = advConfig.optString("customBlockMessage", "").trim()
+        val overlayAccentArgb = advConfig.optInt("overlayAccentColorArgb", 0)
+        val disableEmergencyMode = advConfig.optBoolean("disableEmergencyMode", false)
+        val emergencyAllowedApps = JsonUtils.parseStringSet(
+            advConfig.optJSONArray("emergencyAllowedApps")?.toString()
+        )
+
+        // Set or hide quote panel (#272)
+        val quotePanel = sheetView.findViewById<View>(R.id.overlay_sheet_quote_panel)
         val quoteTxt = sheetView.findViewById<TextView>(R.id.overlay_sheet_quote)
         val quoteAuthorTxt = sheetView.findViewById<TextView>(R.id.overlay_sheet_quote_author)
-        val randomQuote = MindfulQuotes.getRandomQuote()
-        quoteTxt.text = buildString {
-            append("\"")
-            append(randomQuote.value)
-            append("\"")
-        }
-        quoteAuthorTxt.text = buildString {
-            append("— ")
-            append(randomQuote.key)
+        if (disableQuotes) {
+            quotePanel?.visibility = View.GONE
+        } else {
+            val randomQuote = MindfulQuotes.getRandomQuote()
+            quoteTxt.text = buildString {
+                append("\"")
+                append(randomQuote.value)
+                append("\"")
+            }
+            quoteAuthorTxt.text = buildString {
+                append("— ")
+                append(randomQuote.key)
+            }
         }
 
         // Resolve app icon and label
@@ -99,11 +116,17 @@ object OverlayBuilder {
         appNameTxt.text = appName
         appIconImg.setImageDrawable(appIcon)
 
-        // Emergency / Open in Mindful button
+        // Emergency / Open in Mindful button (supports disabling emergency mode #274 & per-app scoping #325)
+        val isEmergencyAllowedForApp = !disableEmergencyMode &&
+            (emergencyAllowedApps.isEmpty() || packageName in emergencyAllowedApps)
+
         if (state.type == RestrictionType.PRODUCTIVITY) {
             val openBtn = sheetView.findViewById<Button>(R.id.overlay_sheet_btn_emergency)
             openBtn.visibility = View.VISIBLE
             openBtn.text = context.getString(R.string.app_paused_overlay_button_open_productivity)
+            if (overlayAccentArgb != 0) {
+                openBtn.setTextColor(overlayAccentArgb)
+            }
             openBtn.setOnClickListener {
                 ThreadUtils.runOnMainThread {
                     val targetRoute = state.productivityRoute ?: "/habits"
@@ -116,9 +139,12 @@ object OverlayBuilder {
                     dismissOverlay.invoke()
                 }
             }
-        } else if (state.screenTimeUsed >= state.screenTimeLimit) {
+        } else if (state.screenTimeUsed >= state.screenTimeLimit && isEmergencyAllowedForApp) {
             val emergencyBtn = sheetView.findViewById<Button>(R.id.overlay_sheet_btn_emergency)
             emergencyBtn.visibility = View.VISIBLE
+            if (overlayAccentArgb != 0) {
+                emergencyBtn.setTextColor(overlayAccentArgb)
+            }
             emergencyBtn.setOnClickListener {
                 ThreadUtils.runOnMainThread {
                     /// Open mindful
@@ -137,6 +163,9 @@ object OverlayBuilder {
 
         // Limit type
         val limitType = sheetView.findViewById<TextView>(R.id.overlay_sheet_limit_type)
+        if (overlayAccentArgb != 0) {
+            limitType.setTextColor(overlayAccentArgb)
+        }
         limitType.text = context.getString(
             when (state.type) {
                 RestrictionType.FOCUS -> R.string.app_paused_restriction_focus_mode
@@ -150,9 +179,19 @@ object OverlayBuilder {
             }
         )
 
-        // Limit information
+        // Limit information (supports custom block screen message #274)
         val limitInfo = sheetView.findViewById<TextView>(R.id.overlay_sheet_limit_info)
-        limitInfo.text = getRestrictionInfo(context, state)
+        limitInfo.text = if (customBlockMsg.isNotEmpty() && state.type != RestrictionType.PRODUCTIVITY) {
+            customBlockMsg.replace("{app}", appName)
+        } else {
+            getRestrictionInfo(context, state)
+        }
+
+        // Sync progress bar accent color with app theme (#186)
+        if (overlayAccentArgb != 0) {
+            sheetView.findViewById<ProgressBar>(R.id.overlay_sheet_limit_progress)?.progressTintList =
+                ColorStateList.valueOf(overlayAccentArgb)
+        }
 
         // Limit progress, and use more layout
         if (state.screenTimeLimit > 0 && state.screenTimeUsed > 0) {

@@ -4,6 +4,8 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.os.Build
+import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import com.mindful.android.R
 import com.mindful.android.utils.executors.PreciseCountDownExecutor
@@ -56,9 +58,17 @@ class NotificationTimer(
             .setOnlyAlertOnce(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setContentIntent(ongoingPendingIntent)
             .setContentTitle(title)
+            .apply {
+                // Request Android 16+ Live Updates promoted ongoing chip (#290)
+                if (Build.VERSION.SDK_INT >= 36) {
+                    addExtras(Bundle().apply {
+                        putBoolean("android.requestPromotedOngoing", true)
+                    })
+                }
+            }
 
     private val preciseCountDownExecutor: PreciseCountDownExecutor = PreciseCountDownExecutor(
         duration = timerDurationSeconds,
@@ -128,6 +138,16 @@ class NotificationTimer(
     fun startTimer() {
         preciseCountDownExecutor.start()
     }
+
+    fun pauseTimer() {
+        preciseCountDownExecutor.pause()
+    }
+
+    fun resumeTimer() {
+        preciseCountDownExecutor.resume()
+    }
+
+    val isPaused: Boolean get() = preciseCountDownExecutor.isPaused
 
     /**
      * Forces the timer to stop immediately and displays a notification with the reason.

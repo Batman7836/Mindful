@@ -11,7 +11,9 @@
  */
 package com.mindful.android
 
+import android.app.ActivityManager
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -52,7 +54,22 @@ class MainActivity : FlutterFragmentActivity() {
 
         // Schedule midnight 12 task if already not scheduled
         scheduleMidnightResetTask(this, true)
+        applyRecentsAndLockscreenPrefs()
         super.onCreate(savedInstanceState)
+    }
+
+    fun applyRecentsAndLockscreenPrefs() {
+        runCatching {
+            val adv = SharedPrefsHelper.readAdvancedConfigObject(this)
+            val hideFromRecents = adv.optBoolean("hideFromRecents", false)
+            val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+            am.appTasks?.forEach { task -> task.setExcludeFromRecents(hideFromRecents) }
+
+            val screensaverMode = adv.optBoolean("screensaverMode", false)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                setShowWhenLocked(screensaverMode)
+            }
+        }
     }
 
 

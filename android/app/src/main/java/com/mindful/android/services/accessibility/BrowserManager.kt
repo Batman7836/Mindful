@@ -4,15 +4,20 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Browser
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.mindful.android.R
+import com.mindful.android.helpers.SessionAndFrictionEngine
+import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.models.Wellbeing
+import com.mindful.android.utils.JsonUtils
 import com.mindful.android.utils.NsfwDomains
 import com.mindful.android.utils.NsfwKeywords
+import com.mindful.android.utils.ScheduleEvaluator
 import com.mindful.android.utils.ThreadUtils
 import com.mindful.android.utils.Utils
 import com.mindful.android.utils.executors.Throttler
@@ -199,6 +204,11 @@ class BrowserManager(
 ) {
     private var mLastRedirectedUrl = ""
     private val throttler: Throttler = Throttler(1000L)
+    private val sessionEngine: SessionAndFrictionEngine = SessionAndFrictionEngine()
+
+    fun resetDailyWebsiteLimits() {
+        sessionEngine.resetDailyCounters()
+    }
 
     /**
      * Blocks access to websites, keywords, and short-form content across all modern Android browsers.
@@ -223,12 +233,21 @@ class BrowserManager(
 
         val host = Utils.parseHostNameFromUrl(url) ?: return
 
+        // Evaluate advanced website rules (keywords #234, per-website limits/schedules #50/#310/#323)
+        val advConfig = SharedPrefsHelper.readAdvancedConfigObject(context)
+        val blockedKeywords = JsonUtils.parseStringSet(
+            advConfig.optJSONArray("blockedKeywords")?.toString()
+        )
+        val websiteRuleBlocked = evaluatePerWebsiteRules(advConfig, host)
+
         when {
             BrowserUrlMatcher.isHostOrUrlBlocked(host, url, wellbeing.blockedWebsites)
                     || BrowserUrlMatcher.isHostOrUrlBlocked(host, url, wellbeing.nsfwWebsites)
                     || (wellbeing.blockNsfwSites && BrowserUrlMatcher.isNsfwDomain(host, nsfwDomains))
+                    || BrowserUrlMatcher.matchesBlockedKeyword(url, blockedKeywords)
+                    || websiteRuleBlocked
                 -> {
-                Log.d(TAG, "blockDistraction: Blocked website $host opened in $packageName")
+                Log.d(TAG, "blockDistraction: Blocked website/keyword $host opened in $packageName")
                 blockedContentGoBack.invoke()
             }
 
@@ -238,6 +257,44 @@ class BrowserManager(
             // Activate safe search if NSFW is blocked
             wellbeing.blockNsfwSites -> applySafeSearch(packageName, url, host)
         }
+    }
+
+    private fun evaluatePerWebsiteRules(advConfig: org.json.JSONObject, host: String): Boolean {
+        val rulesArr = advConfig.optJSONArray("websiteRules") ?: return false
+        val cleanHost = BrowserUrlMatcher.normalizeHost(host)
+        val nowWall = System.currentTimeMillis()
+        val nowElapsed = SystemClock.elapsedRealtime()
+
+        for (i in 0 until rulesArr.length()) {
+            val item = rulesArr.optJSONObject(i) ?: continue
+            val ruleHost = BrowserUrlMatcher.normalizeHost(item.optString("host", ""))
+            if (ruleHost.isEmpty()) continue
+            if (cleanHost != ruleHost && !cleanHost.endsWith(".$ruleHost")) continue
+
+            val dailyLimitSec = item.optInt("dailyLimitSec", 0)
+            val windowsArr = item.optJSONArray("activeWindows")
+            val windows = mutableListOf<ScheduleEvaluator.TimeWindow>()
+            if (windowsArr != null) {
+                for (w in 0 until windowsArr.length()) {
+                    val wo = windowsArr.optJSONObject(w) ?: continue
+                    windows.add(
+                        ScheduleEvaluator.TimeWindow(
+                            startTodMin = wo.optInt("startTodMin", 0),
+                            endTodMin = wo.optInt("endTodMin", 0),
+                        )
+                    )
+                }
+            }
+            val rule = SessionAndFrictionEngine.WebsiteRule(
+                host = ruleHost,
+                dailyLimitSec = dailyLimitSec,
+                activeWindows = windows,
+            )
+            if (sessionEngine.recordAndShouldBlockWebsite(ruleHost, rule, nowWall, nowElapsed)) {
+                return true
+            }
+        }
+        return false
     }
 
     private fun applySafeSearch(browserPackage: String, url: String, hostDomain: String) {
