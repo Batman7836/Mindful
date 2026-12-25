@@ -12,14 +12,15 @@ import com.mindful.android.utils.Utils
 /**
  * BroadcastReceiver to listen for app install/uninstall events.
  */
-
 class DeviceAppsChangedReceiver(
     /**
-     * Will be Invoked during installation and uninstallation of any app on device.
-     * This method will be invoked on new Background Thread.
+     * Invoked during installation and uninstallation of any app on device on a background thread.
+     * @param packageName Package name of the changed app.
+     * @param isAdded True if ACTION_PACKAGE_ADDED, false if ACTION_PACKAGE_REMOVED.
+     * @param isReplacing True if this event is part of an in-place app update (EXTRA_REPLACING).
      */
     @WorkerThread
-    private val onAppsChanged: (packageName: String) -> Unit,
+    private val onAppsChanged: (packageName: String, isAdded: Boolean, isReplacing: Boolean) -> Unit,
 ) : BroadcastReceiver() {
 
     companion object {
@@ -29,9 +30,10 @@ class DeviceAppsChangedReceiver(
     fun register(context: Context) {
         try {
             Utils.safelyRegisterReceiver(
-                context,
-                this,
-                IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS).apply {
+                context = context,
+                receiver = this,
+                exported = true,
+                intentFilter = IntentFilter().apply {
                     addAction(Intent.ACTION_PACKAGE_ADDED)
                     addAction(Intent.ACTION_PACKAGE_REMOVED)
                     addDataScheme("package")
@@ -47,7 +49,7 @@ class DeviceAppsChangedReceiver(
         try {
             context.unregisterReceiver(this)
         } catch (e: Exception) {
-            Log.e(TAG, "register: Failed to un-register receiver", e)
+            Log.e(TAG, "unRegister: Failed to un-register receiver", e)
             SharedPrefsHelper.insertCrashLogToPrefs(context, e)
         }
     }
@@ -56,13 +58,15 @@ class DeviceAppsChangedReceiver(
         when (val action = intent.action) {
             Intent.ACTION_PACKAGE_ADDED, Intent.ACTION_PACKAGE_REMOVED -> {
                 val packageName = getPackageName(intent)
+                val isAdded = action == Intent.ACTION_PACKAGE_ADDED
+                val isReplacing = intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
                 Log.d(
-                    "Mindful.PackagesChangedReceiver",
-                    "onReceive: App install/uninstall event received with action : $action for package: $packageName"
+                    TAG,
+                    "onReceive: App install/uninstall event action=$action package=$packageName replacing=$isReplacing"
                 )
 
                 if (packageName.isNotBlank()) {
-                    Thread { onAppsChanged.invoke(packageName) }.start()
+                    Thread { onAppsChanged.invoke(packageName, isAdded, isReplacing) }.start()
                 }
             }
         }

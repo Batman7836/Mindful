@@ -13,36 +13,56 @@ package com.mindful.android.helpers.usages
 
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
+import android.content.Context
+import com.mindful.android.helpers.storage.SharedPrefsHelper
 import java.util.Calendar
 
 /**
  * ScreenUsageHelper provides utility methods for gathering and calculating screen usage statistics
- * for Android applications. It interacts with the UsageStatsManager to query and process usage data.
+ * for Android applications, merged with [LocalUsageStore] self-tracked Accessibility data (#203, #339, #89, #333).
  */
 object ScreenUsageHelper {
+    // Maximum plausible continuous single-session duration when an end event was missed by OEM OS
+    private const val MAX_UNCLOSED_SESSION_MS = 2L * 60L * 60L * 1000L
+
     /**
      * Fetches screen usage statistics for a specified time interval using usage events.
-     * If the target package is not null then this method will fetch usage for that app only
-     * otherwise for all device apps.
-     *
-     * @param usageStatsManager The UsageStatsManager used to query screen usage data.
-     * @param start             The start time of the interval in milliseconds.
-     * @param end               The end time of the interval in milliseconds.
-     * @return A map with package names as keys and their corresponding screen usage time in seconds as values.
+     * Properly clamps resume timestamps to [start] and closes open sessions on screen-off /
+     * keyguard / shutdown events so previous-day stats are never corrupted (#333).
      */
     fun fetchUsageForInterval(
         usageStatsManager: UsageStatsManager,
         start: Long,
         end: Long,
     ): Map<String, Long> {
+        val effectiveEnd = minOf(end, System.currentTimeMillis())
+        if (effectiveEnd <= start) return emptyMap()
+
         val usageMap = mutableMapOf<String, Long>()
         val lastResumedEvents = mutableMapOf<String, UsageEvents.Event>()
+
+        fun closeAllOpenSessions(closeTimestamp: Long) {
+            if (closeTimestamp <= start) {
+                lastResumedEvents.clear()
+                return
+            }
+            val latest = lastResumedEvents.values.maxByOrNull { it.timeStamp }
+            if (latest != null && closeTimestamp > latest.timeStamp) {
+                val resumeTs = maxOf(latest.timeStamp, start)
+                val delta = minOf(closeTimestamp - resumeTs, MAX_UNCLOSED_SESSION_MS)
+                if (delta > 0L) {
+                    usageMap[latest.packageName] =
+                        usageMap.getOrDefault(latest.packageName, 0L) + delta
+                }
+            }
+            lastResumedEvents.clear()
+        }
+
         runCatching {
-            // Load 3 hour earlier events for granularity
-            val usageEvents = usageStatsManager.queryEvents(start - (3 * 60 * 60 * 1000), end)
+            // Load 3 hours earlier events for granularity across midnight/custom reset boundaries
+            val usageEvents = usageStatsManager.queryEvents(start - (3 * 60 * 60 * 1000L), effectiveEnd)
 
             while (usageEvents.hasNextEvent()) {
-                // Never move this outside the while loop otherwise the usage will be 0
                 val event = UsageEvents.Event()
                 usageEvents.getNextEvent(event)
 
@@ -51,20 +71,28 @@ object ScreenUsageHelper {
                 val eventKey = packageName + event.className
 
                 when (event.eventType) {
-                    UsageEvents.Event.ACTIVITY_RESUMED -> lastResumedEvents[eventKey] = event
-                    UsageEvents.Event.ACTIVITY_PAUSED, UsageEvents.Event.ACTIVITY_STOPPED -> {
-                        // If any resume event for the key
+                    UsageEvents.Event.ACTIVITY_RESUMED -> {
+                        lastResumedEvents[eventKey] = event
+                    }
+
+                    UsageEvents.Event.ACTIVITY_PAUSED,
+                    UsageEvents.Event.ACTIVITY_STOPPED -> {
                         lastResumedEvents.remove(eventKey)?.let { lastResumedEvent ->
-                            /// If app is paused or stopped after the start
                             if (currentTimeStamp > start) {
-                                // MaxOf guarantee that the resume event is after the start
                                 val resumeTimeStamp = maxOf(lastResumedEvent.timeStamp, start)
-                                usageMap[packageName] = usageMap.getOrDefault(
-                                    packageName,
-                                    0L
-                                ) + (currentTimeStamp - resumeTimeStamp)
+                                val delta = currentTimeStamp - resumeTimeStamp
+                                if (delta > 0L) {
+                                    usageMap[packageName] =
+                                        usageMap.getOrDefault(packageName, 0L) + delta
+                                }
                             }
                         }
+                    }
+
+                    UsageEvents.Event.SCREEN_NON_INTERACTIVE,
+                    UsageEvents.Event.KEYGUARD_SHOWN,
+                    UsageEvents.Event.DEVICE_SHUTDOWN -> {
+                        closeAllOpenSessions(currentTimeStamp)
                     }
 
                     else -> {}
@@ -72,35 +100,59 @@ object ScreenUsageHelper {
             }
         }
 
-        // App is started but didn't stopped before end
-        lastResumedEvents.values
-            .maxByOrNull { it.timeStamp }
-            ?.let { event ->
-                val packageName = event.packageName
-                val usageTime = usageMap.getOrDefault(packageName, 0L)
-                usageMap[packageName] = usageTime + (end - event.timeStamp)
-            }
+        // Only extend an open session if the interval includes "now" (within 5s of current time)
+        // and clamp its start to [start] so historical days aren't inflated by un-paused background activities (#333).
+        val isLiveInterval = (System.currentTimeMillis() - effectiveEnd) <= 5_000L
+        if (isLiveInterval) {
+            lastResumedEvents.values
+                .maxByOrNull { it.timeStamp }
+                ?.let { event ->
+                    val resumeTs = maxOf(event.timeStamp, start)
+                    if (effectiveEnd > resumeTs) {
+                        val delta = minOf(effectiveEnd - resumeTs, MAX_UNCLOSED_SESSION_MS)
+                        val packageName = event.packageName
+                        usageMap[packageName] = usageMap.getOrDefault(packageName, 0L) + delta
+                    }
+                }
+        }
 
         return usageMap
-            .mapValues { it.value / 1000 }  // Convert ms to seconds
-            .filterValues { it > 0L }       // Only keep entries with usage
+            .mapValues { it.value / 1000L }
+            .filterValues { it > 0L }
     }
 
     /**
-     * Fetches the screen usage time of a all installed application for the current day until now using usage events.
-     *
-     * @param usageStatsManager The UsageStatsManager used to query screen usage data.
-     * @return The total screen usage time of the specified application in seconds.
+     * Computes the start-of-logical-day epoch ms respecting optional custom day reset TOD minutes (#184, #331).
      */
-    fun fetchAppUsageTodayTillNow(usageStatsManager: UsageStatsManager): Map<String, Long> {
-        val midNightCal = Calendar.getInstance()
-        midNightCal[Calendar.HOUR_OF_DAY] = 0
-        midNightCal[Calendar.MINUTE] = 0
-        midNightCal[Calendar.SECOND] = 0
-        midNightCal[Calendar.MILLISECOND] = 0
+    fun getLogicalDayStartMs(resetTodMinutes: Int = 0): Long {
+        val cal = Calendar.getInstance()
+        val nowTod = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        cal[Calendar.HOUR_OF_DAY] = resetTodMinutes / 60
+        cal[Calendar.MINUTE] = resetTodMinutes % 60
+        cal[Calendar.SECOND] = 0
+        cal[Calendar.MILLISECOND] = 0
+        if (resetTodMinutes > 0 && nowTod < resetTodMinutes) {
+            cal.add(Calendar.DAY_OF_YEAR, -1)
+        }
+        return cal.timeInMillis
+    }
 
-        val start = midNightCal.timeInMillis
+    /**
+     * Fetches the screen usage time of all applications for the current logical day until now.
+     * Merges locally persisted Accessibility tracking with Android UsageStats so uninstalled/reinstalled
+     * apps never lose their screen time (#203, #249, #339, #89).
+     */
+    fun fetchAppUsageTodayTillNow(
+        usageStatsManager: UsageStatsManager,
+        context: Context? = null,
+    ): Map<String, Long> {
+        val resetTod = context?.let { SharedPrefsHelper.getSetDayResetTodMinutes(it, null) } ?: 0
+        val start = getLogicalDayStartMs(resetTod)
         val end = System.currentTimeMillis()
-        return fetchUsageForInterval(usageStatsManager, start, end)
+        val statsUsage = fetchUsageForInterval(usageStatsManager, start, end)
+        if (context == null) return statsUsage
+
+        val localUsage = LocalUsageStore.getTodayUsageSeconds(context, resetTod)
+        return LocalUsageStore.mergeWithUsageStats(context, localUsage, statsUsage)
     }
 }

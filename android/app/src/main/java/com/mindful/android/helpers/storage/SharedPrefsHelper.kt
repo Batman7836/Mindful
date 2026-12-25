@@ -34,6 +34,10 @@ object SharedPrefsHelper {
     private const val PREF_KEY_DND_WAKE_LOCK = "dndWakeLock"
     private const val PREF_KEY_EXCLUDED_APPS = "excludedApps"
     private const val PREF_KEY_PRODUCTIVITY_SCHEDULES = "productivitySchedules"
+    private const val PREF_KEY_NEW_APP_POLICY_MODE = "newAppPolicyMode"
+    private const val PREF_KEY_NEW_APP_DEFAULT_TIMER_SEC = "newAppDefaultTimerSec"
+    private const val PREF_KEY_AUTO_RESTRICTED_NEW_APPS = "autoRestrictedNewApps"
+    private const val PREF_KEY_DAY_RESET_TOD_MINUTES = "dayResetTodMinutes"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -253,5 +257,41 @@ object SharedPrefsHelper {
         }
         mUniquePrefs!!.edit().putString(PREF_KEY_PRODUCTIVITY_SCHEDULES, json).apply()
         return json
+    }
+
+    fun getSetNewAppPolicyMode(context: Context, mode: Int?): Int {
+        checkAndInitializeUniquePrefs(context)
+        mode?.let {
+            mUniquePrefs!!.edit().putInt(PREF_KEY_NEW_APP_POLICY_MODE, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getInt(PREF_KEY_NEW_APP_POLICY_MODE, 0)
+    }
+
+    fun getSetNewAppDefaultTimerSec(context: Context, timerSec: Int?): Int {
+        checkAndInitializeUniquePrefs(context)
+        timerSec?.let {
+            mUniquePrefs!!.edit().putInt(PREF_KEY_NEW_APP_DEFAULT_TIMER_SEC, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getInt(PREF_KEY_NEW_APP_DEFAULT_TIMER_SEC, 15 * 60)
+    }
+
+    fun getSetAutoRestrictedNewAppsJson(context: Context, json: String?): String {
+        checkAndInitializeUniquePrefs(context)
+        if (json == null) {
+            return mUniquePrefs!!.getString(PREF_KEY_AUTO_RESTRICTED_NEW_APPS, "{}") ?: "{}"
+        }
+        mUniquePrefs!!.edit().putString(PREF_KEY_AUTO_RESTRICTED_NEW_APPS, json).apply()
+        return json
+    }
+
+    fun getSetDayResetTodMinutes(context: Context, minutes: Int?): Int {
+        checkAndInitializeUniquePrefs(context)
+        minutes?.let {
+            mUniquePrefs!!.edit().putInt(PREF_KEY_DAY_RESET_TOD_MINUTES, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getInt(PREF_KEY_DAY_RESET_TOD_MINUTES, 0)
     }
 }

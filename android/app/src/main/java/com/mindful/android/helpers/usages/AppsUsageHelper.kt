@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import com.mindful.android.AppConstants.REMOVED_PACKAGE
 import com.mindful.android.AppConstants.TETHERING_PACKAGE
+import com.mindful.android.helpers.storage.SharedPrefsHelper
 
 object AppsUsageHelper {
     /// Keys for the map
@@ -28,12 +29,9 @@ object AppsUsageHelper {
     )
 
     /**
-     * Retrieves a Map of app packages along with their usage statistics.
-     *
-     * @param context       The context to use for fetching app information.
-     * @param startMsEpoch The start time of the interval in MS.
-     * @param endMsEpoch The end time of the interval in MS.
-     * @param onSuccess Callback which will be invoke after fetching usages.
+     * Retrieves a Map of app packages along with their usage statistics,
+     * merging persistent local Accessibility screen time with UsageStats so
+     * uninstalling an app NEVER deducts its screen time (#339, #89, #203).
      */
     fun getAppsUsageForInterval(
         context: Context,
@@ -45,48 +43,65 @@ object AppsUsageHelper {
             throw IllegalArgumentException("Either start or end time is null")
         }
         Thread {
-
-            // Fetch usages for the date
             val usageStatsManager =
                 context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
 
             val networkStatsManager =
                 context.getSystemService(Context.NETWORK_STATS_SERVICE) as NetworkStatsManager
 
-            val screenUsage = ScreenUsageHelper.fetchUsageForInterval(
+            val excludedApps = SharedPrefsHelper.getSetExcludedApps(context, null)
+            val resetTod = SharedPrefsHelper.getSetDayResetTodMinutes(context, null)
+
+            val statsScreenUsage = ScreenUsageHelper.fetchUsageForInterval(
                 usageStatsManager = usageStatsManager,
                 start = startMsEpoch,
-                end = endMsEpoch
+                end = endMsEpoch,
+            )
+
+            // Merge locally persisted Accessibility screen time for the logical day (#203, #339, #89)
+            val localScreenUsage = LocalUsageStore.getUsageSecondsForEpochDay(
+                context = context,
+                startEpochMs = startMsEpoch + 1000L,
+                resetTodMinutes = resetTod,
+            )
+            val screenUsage = LocalUsageStore.mergeWithUsageStats(
+                context = context,
+                localSec = localScreenUsage,
+                usageStatsSec = statsScreenUsage,
+                excludedApps = excludedApps,
             )
 
             val mobileDataUsage = NetworkUsageHelper.fetchMobileUsageForInterval(
                 networkStatsManager = networkStatsManager,
                 start = startMsEpoch,
-                end = endMsEpoch
+                end = endMsEpoch,
             )
             val wifiDataUsage = NetworkUsageHelper.fetchWifiUsageForInterval(
                 networkStatsManager = networkStatsManager,
                 start = startMsEpoch,
-                end = endMsEpoch
+                end = endMsEpoch,
             )
 
             val packageManager = context.packageManager
 
-            // Fetch set of all launchable apps
+            // Fetch set of all currently installed launchable apps
             val launchableApps = packageManager.queryIntentActivities(
                 Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
                 0
             )
+            val launchablePackageSet = HashSet<String>(launchableApps.size)
 
             val appsUsageMapList: MutableList<Map<String, Any>> = launchableApps
                 .mapNotNull { info ->
                     val packageName = info.activityInfo.packageName
+                    if (!launchablePackageSet.add(packageName)) return@mapNotNull null
+                    if (packageName in excludedApps) return@mapNotNull null
+
                     val uid = info.activityInfo.applicationInfo.uid
                     val screenTime = screenUsage.getOrDefault(packageName, 0L)
                     val mobileData = mobileDataUsage.getOrDefault(uid, 0L)
                     val wifiData = wifiDataUsage.getOrDefault(uid, 0L)
 
-                    // Skip if app does not have any usage
                     if (screenTime <= 0L && mobileData <= 0L && wifiData <= 0L) {
                         null
                     } else {
@@ -99,9 +114,23 @@ object AppsUsageHelper {
                     }
                 }.toMutableList()
 
+            // Preserve screen time of uninstalled/removed apps so uninstalling NEVER deducts
+            // daily total screen time (#339, #89)
+            var removedAppsScreenTime = 0L
+            for ((pkg, sec) in screenUsage) {
+                if (pkg !in launchablePackageSet && pkg !in excludedApps && sec > 0L) {
+                    // Only count apps that are no longer installed (not non-launchable system daemons)
+                    val isInstalled = runCatching {
+                        packageManager.getPackageInfo(pkg, 0)
+                        true
+                    }.getOrDefault(false)
+                    if (!isInstalled) {
+                        removedAppsScreenTime += sec
+                    }
+                }
+            }
 
-            // Add additional apps for network usage
-            // Tethering and  Hotspot
+            // Tethering and Hotspot
             appsUsageMapList.add(
                 getAppInfoMap(
                     packageName = TETHERING_PACKAGE,
@@ -117,17 +146,17 @@ object AppsUsageHelper {
                 )
             )
 
-            // removed apps
+            // Removed / uninstalled apps (preserves both screen time & fixed UID_REMOVED wifi bug!)
             appsUsageMapList.add(
                 getAppInfoMap(
                     packageName = REMOVED_PACKAGE,
-                    screenTime = 0L,
+                    screenTime = removedAppsScreenTime,
                     mobileData = mobileDataUsage.getOrDefault(
                         NetworkStats.Bucket.UID_REMOVED,
                         0L
                     ),
                     wifiData = wifiDataUsage.getOrDefault(
-                        NetworkStats.Bucket.UID_TETHERING,
+                        NetworkStats.Bucket.UID_REMOVED,
                         0L
                     ),
                 )

@@ -122,6 +122,14 @@ class FgMethodCallHandler(
                 result.success(MonotonicClockHelper.getTrustedTimeInfoMap(context))
             }
 
+            "updateNewAppPolicy" -> {
+                val mode: Int = call.argument("mode") ?: 0
+                val defaultTimerSec: Int = call.argument("defaultTimerSec") ?: (15 * 60)
+                SharedPrefsHelper.getSetNewAppPolicyMode(context, mode)
+                SharedPrefsHelper.getSetNewAppDefaultTimerSec(context, defaultTimerSec)
+                result.success(true)
+            }
+
             "getDeviceAppsInfo" -> {
                 getDeviceAppInfos(
                     context = context,

@@ -32,10 +32,13 @@ import com.mindful.android.AppConstants.SNAPCHAT_PACKAGE
 import com.mindful.android.AppConstants.YOUTUBE_PACKAGE
 import com.mindful.android.R
 import com.mindful.android.enums.PlatformFeatures
+import com.mindful.android.helpers.NewAppPolicyHelper
 import com.mindful.android.helpers.device.PermissionsHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
+import com.mindful.android.helpers.usages.LocalUsageStore
 import com.mindful.android.models.Wellbeing
 import com.mindful.android.receivers.DeviceAppsChangedReceiver
+import com.mindful.android.receivers.DeviceLockUnlockReceiver
 import com.mindful.android.utils.ThreadUtils
 import com.mindful.android.utils.executors.Throttler
 import java.util.concurrent.ExecutorService
@@ -71,7 +74,24 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
     private val executorService: ExecutorService = Executors.newFixedThreadPool(4)
     private val throttler: Throttler = Throttler(500L)
     private val deviceAppsChangedReceiver: DeviceAppsChangedReceiver =
-        DeviceAppsChangedReceiver(onAppsChanged = { refreshServiceConfig() })
+        DeviceAppsChangedReceiver(onAppsChanged = { packageName, isAdded, isReplacing ->
+            if (!isAdded && !isReplacing) {
+                val resetTod = SharedPrefsHelper.getSetDayResetTodMinutes(this, null)
+                LocalUsageStore.onAppUninstalled(this, packageName, resetTod)
+            } else if (isAdded && !isReplacing) {
+                NewAppPolicyHelper.handlePackageInstalled(this, packageName, false)
+            }
+            refreshServiceConfig()
+        })
+
+    private val lockUnlockReceiver: DeviceLockUnlockReceiver =
+        DeviceLockUnlockReceiver { isUnlocked ->
+            if (isUnlocked) {
+                trackingManager.onScreenUnlocked()
+            } else {
+                trackingManager.onScreenOff()
+            }
+        }
 
     // Managers
     private lateinit var shortsPlatformManager: ShortsPlatformManager
@@ -102,8 +122,9 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         SharedPrefsHelper.registerUnregisterListenerToListenablePrefs(this, true, this)
         wellbeing = SharedPrefsHelper.getSetWellBeingSettings(this, null)
 
-        // Register listener for install and uninstall events
+        // Register listener for install/uninstall and lock/unlock events
         deviceAppsChangedReceiver.register(this)
+        lockUnlockReceiver.register(this)
     }
 
 
@@ -326,8 +347,9 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
             executorService.shutdownNow()
             trackingManager.startManualTracking()
 
-            // Unregister prefs listener and receiver
+            // Unregister prefs listener and receivers
             deviceAppsChangedReceiver.unRegister(this)
+            lockUnlockReceiver.unRegister(this)
             SharedPrefsHelper.registerUnregisterListenerToListenablePrefs(this, false, this)
         } catch (e: Exception) {
             // ignored

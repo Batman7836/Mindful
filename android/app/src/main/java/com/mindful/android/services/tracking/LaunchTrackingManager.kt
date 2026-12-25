@@ -6,6 +6,8 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.util.Log
 import androidx.annotation.WorkerThread
+import com.mindful.android.helpers.storage.SharedPrefsHelper
+import com.mindful.android.helpers.usages.LocalUsageStore
 import com.mindful.android.receivers.AccessibilityReceiver
 import com.mindful.android.receivers.DeviceLockUnlockReceiver
 import com.mindful.android.services.accessibility.MindfulAccessibilityService
@@ -34,21 +36,35 @@ class LaunchTrackingManager(
         if (isUnlocked) onDeviceUnlocked() else onDeviceLocked()
     }
     private val accessibilityReceiver = AccessibilityReceiver(
-        onNewAppLaunched = { executorService.submit { invokeNewAppLaunched(it) } },
+        onNewAppLaunched = {
+            // Accessibility is confirmed active: disable legacy UsageStats polling (#203)
+            if (isManualTrackingOn) {
+                isManualTrackingOn = false
+                periodicTaskHandle?.cancel(true)
+                periodicTaskHandle = null
+            }
+            executorService.submit { invokeNewAppLaunched(it) }
+        },
         onServiceStatusChanged = { isActive ->
             isManualTrackingOn = !isActive
-            if (isActive) onDeviceLocked() else onDeviceUnlocked()
+            if (isActive) {
+                periodicTaskHandle?.cancel(true)
+                periodicTaskHandle = null
+            } else {
+                onDeviceUnlocked()
+            }
         },
     )
 
     private var periodicTaskHandle: ScheduledFuture<*>? = null
     private var usageStatsManager: UsageStatsManager? = null
-    private var isManualTrackingOn: Boolean = true
+    private var isManualTrackingOn: Boolean = false
     private var isTrackingPaused: Boolean = false
 
     private var lastUsageQueryTimestamp = System.currentTimeMillis()
     private var lastLaunchedApp = ""
-    private var activeApps = mutableListOf<String>()
+    // Keep most-recently-resumed app at the end (LIFO) instead of stale firstOrNull
+    private val activeApps = LinkedHashSet<String>()
 
     init {
         // Register receivers
@@ -88,6 +104,7 @@ class LaunchTrackingManager(
     private fun onDeviceLocked() {
         periodicTaskHandle?.cancel(true)
         periodicTaskHandle = null
+        LocalUsageStore.onScreenOff(context, SharedPrefsHelper.getSetDayResetTodMinutes(context, null))
 
         // Cancel reminders and remove overlay
         cancelReminders.invoke()
@@ -120,8 +137,10 @@ class LaunchTrackingManager(
 
                 val packageName = currentEvent.packageName
                 when (currentEvent.eventType) {
-                    UsageEvents.Event.ACTIVITY_RESUMED,
-                        -> activeApps.add(packageName)
+                    UsageEvents.Event.ACTIVITY_RESUMED -> {
+                        activeApps.remove(packageName)
+                        activeApps.add(packageName)
+                    }
 
                     UsageEvents.Event.ACTIVITY_PAUSED,
                     UsageEvents.Event.ACTIVITY_STOPPED,
@@ -132,7 +151,7 @@ class LaunchTrackingManager(
             }
         }
 
-        activeApps.firstOrNull()?.let {
+        activeApps.lastOrNull()?.let {
             if (lastLaunchedApp == it) return
             invokeNewAppLaunched(it)
         }

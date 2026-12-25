@@ -110,6 +110,24 @@ class MethodChannelService {
     };
   }
 
+  /// Configures automatic restriction policy for newly installed apps (#249).
+  /// mode: 0 = off, 1 = block immediately, 2 = apply defaultTimerSec.
+  Future<bool> updateNewAppPolicy({
+    required int mode,
+    int defaultTimerSec = 900,
+  }) async {
+    try {
+      return await _methodChannel.invokeMethod<bool>('updateNewAppPolicy', {
+            'mode': mode,
+            'defaultTimerSec': defaultTimerSec,
+          }) ??
+          false;
+    } catch (e) {
+      debugPrint("MethodChannelService.updateNewAppPolicy() Error: $e");
+      return false;
+    }
+  }
+
   /// Gets all the stored native crash logs and clears them afterward.
   Future<List<CrashLogsTableCompanion>> getNativeCrashLogs() async {
     List<CrashLogsTableCompanion> crashLogs = [];

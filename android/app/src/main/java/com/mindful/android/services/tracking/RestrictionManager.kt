@@ -5,6 +5,7 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.util.Log
 import com.mindful.android.enums.RestrictionType
+import com.mindful.android.helpers.NewAppPolicyHelper
 import com.mindful.android.helpers.usages.ScreenUsageHelper
 import com.mindful.android.models.AppRestriction
 import com.mindful.android.models.RestrictionGroup
@@ -24,6 +25,7 @@ class RestrictionManager(
                 && productivityBlockedApps.isEmpty()
                 && appsRestrictions.isEmpty()
                 && restrictionGroups.isEmpty()
+                && NewAppPolicyHelper.getAutoRestrictedApps(context).isEmpty()
 
     // Restrictions
     private var appsRestrictions = HashMap<String, AppRestriction>()
@@ -92,8 +94,16 @@ class RestrictionManager(
             return alreadyRestrictedState
         }
 
-        // If no restrictions
-        val restriction = appsRestrictions[packageName] ?: return null
+        // Resolve explicit restriction, or auto-restriction for newly installed apps (#249),
+        // or synthetic holder if the app belongs to a RestrictionGroup (#295).
+        val autoRestriction = NewAppPolicyHelper.getAutoRestrictedApps(context)[packageName]
+        val matchingGroups = findMatchingGroups(packageName, appsRestrictions[packageName]?.associatedGroupId)
+        val restriction = appsRestrictions[packageName]
+            ?: autoRestriction
+            ?: if (matchingGroups.isNotEmpty()) AppRestriction(
+                appPackage = packageName,
+                associatedGroupId = matchingGroups.first().id,
+            ) else return null
 
         // Increment and Check app launch count
         val launchCount = appsLaunchCount.getOrDefault(packageName, 0) + 1
@@ -145,6 +155,17 @@ class RestrictionManager(
         }
     }
 
+
+    private fun findMatchingGroups(packageName: String, associatedGroupId: Int?): List<RestrictionGroup> {
+        val result = LinkedHashSet<RestrictionGroup>()
+        associatedGroupId?.let { restrictionGroups[it]?.let { g -> result.add(g) } }
+        for (group in restrictionGroups.values) {
+            if (packageName in group.distractingApps) {
+                result.add(group)
+            }
+        }
+        return result.toList()
+    }
 
     private fun evaluateActivePeriodLimit(
         restriction: AppRestriction,
@@ -202,8 +223,8 @@ class RestrictionManager(
         restriction: AppRestriction,
         futureStates: MutableSet<RestrictionState>,
     ): RestrictionState? {
-        // Usage map
-        val screenUsage = ScreenUsageHelper.fetchAppUsageTodayTillNow(usageStatsManager)
+        // Usage map (merged with persistent local Accessibility tracking so uninstalling doesn't reset timer)
+        val screenUsage = ScreenUsageHelper.fetchAppUsageTodayTillNow(usageStatsManager, context)
 
         /// Check for app timer
         if (restriction.timerSec > 0) {

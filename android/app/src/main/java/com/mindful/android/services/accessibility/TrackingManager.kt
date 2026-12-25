@@ -6,8 +6,11 @@ import android.util.Log
 import androidx.annotation.WorkerThread
 import com.mindful.android.AppConstants.SYSTEM_UI_PACKAGE
 import com.mindful.android.helpers.storage.SharedPrefsHelper
+import com.mindful.android.helpers.usages.LocalUsageStore
 
-
+/**
+ * Primary Accessibility-only app launch & foreground screen-time tracker (#203, #249, #339).
+ */
 class TrackingManager(
     private val context: Context,
 ) {
@@ -19,23 +22,45 @@ class TrackingManager(
         const val EXTRA_PACKAGE_NAME: String = "com.mindful.android.extra.packageName"
     }
 
+    @Volatile
     private var lastActiveApp: String = ""
 
     @WorkerThread
     fun onNewEvent(packageName: String) {
-        if (lastActiveApp != packageName && packageName != SYSTEM_UI_PACKAGE) {
+        if (packageName.isBlank() || packageName == "null" || packageName == SYSTEM_UI_PACKAGE) return
+
+        val resetTod = SharedPrefsHelper.getSetDayResetTodMinutes(context, null)
+        // Always record/flush monotonic foreground usage locally
+        LocalUsageStore.onAppForegrounded(context, packageName, resetTod)
+
+        if (lastActiveApp != packageName) {
             lastActiveApp = packageName
             broadcastEvent(ACTION_NEW_APP_LAUNCHED, packageName)
         }
     }
 
+    @WorkerThread
+    fun onScreenOff() {
+        val resetTod = SharedPrefsHelper.getSetDayResetTodMinutes(context, null)
+        LocalUsageStore.onScreenOff(context, resetTod)
+        lastActiveApp = ""
+    }
+
+    @WorkerThread
+    fun onScreenUnlocked() {
+        if (lastActiveApp.isNotBlank()) {
+            broadcastEvent(ACTION_NEW_APP_LAUNCHED, lastActiveApp)
+        }
+    }
 
     // Called when accessibility service is stopped
-    fun startManualTracking() = broadcastEvent(ACTION_ACCESSIBILITY_INACTIVE)
+    fun startManualTracking() {
+        onScreenOff()
+        broadcastEvent(ACTION_ACCESSIBILITY_INACTIVE)
+    }
 
     // Called when accessibility service is started
     fun stopManualTracking() = broadcastEvent(ACTION_ACCESSIBILITY_ACTIVE)
-
 
     private fun broadcastEvent(action: String, extraPackage: String? = null) {
         try {
