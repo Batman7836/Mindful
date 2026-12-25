@@ -316,7 +316,9 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         return wellbeing.blockedFeatures.isNotEmpty() ||
                 wellbeing.blockedWebsites.isNotEmpty() ||
                 wellbeing.nsfwWebsites.isNotEmpty() ||
-                wellbeing.blockNsfwSites
+                wellbeing.blockNsfwSites ||
+                SharedPrefsHelper.getSetBlockWhatsAppUpdates(this, null) ||
+                SharedPrefsHelper.getSetBlockLineVoom(this, null)
     }
 
 
@@ -409,6 +411,14 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                 }
             }
 
+
+            if (SharedPrefsHelper.getSetBlockWhatsAppUpdates(this, null)) {
+                shortsPlatformPackages.add(ShortsNodeMatcher.WHATSAPP_PACKAGE)
+                shortsPlatformPackages.add(ShortsNodeMatcher.WHATSAPP_BUSINESS_PACKAGE)
+            }
+            if (SharedPrefsHelper.getSetBlockLineVoom(this, null)) {
+                shortsPlatformPackages.add(ShortsNodeMatcher.LINE_PACKAGE)
+            }
 
             // Load nsfw website domains if needed
             if (wellbeing.blockNsfwSites) BrowserManager.initializeNsfwDomains()

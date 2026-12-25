@@ -41,6 +41,9 @@ object SharedPrefsHelper {
     private const val PREF_KEY_DISABLE_VIBRATION = "disableVibration"
     private const val PREF_KEY_TAMPER_PROTECTION_ENABLED = "tamperProtectionEnabled"
     private const val PREF_KEY_BLOCK_NEW_APP_INSTALLS = "blockNewAppInstalls"
+    private const val PREF_KEY_BLOCK_WHATSAPP_UPDATES = "blockWhatsAppUpdates"
+    private const val PREF_KEY_BLOCK_LINE_VOOM = "blockLineVoom"
+    private const val PREF_KEY_REELS_PER_HOUR_LIMIT = "reelsPerHourLimit"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -323,5 +326,32 @@ object SharedPrefsHelper {
             return it
         }
         return mUniquePrefs!!.getBoolean(PREF_KEY_BLOCK_NEW_APP_INSTALLS, false)
+    }
+
+    fun getSetBlockWhatsAppUpdates(context: Context, enabled: Boolean?): Boolean {
+        checkAndInitializeUniquePrefs(context)
+        enabled?.let {
+            mUniquePrefs!!.edit().putBoolean(PREF_KEY_BLOCK_WHATSAPP_UPDATES, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getBoolean(PREF_KEY_BLOCK_WHATSAPP_UPDATES, false)
+    }
+
+    fun getSetBlockLineVoom(context: Context, enabled: Boolean?): Boolean {
+        checkAndInitializeUniquePrefs(context)
+        enabled?.let {
+            mUniquePrefs!!.edit().putBoolean(PREF_KEY_BLOCK_LINE_VOOM, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getBoolean(PREF_KEY_BLOCK_LINE_VOOM, false)
+    }
+
+    fun getSetReelsPerHourLimit(context: Context, limit: Int?): Int {
+        checkAndInitializeUniquePrefs(context)
+        limit?.let {
+            mUniquePrefs!!.edit().putInt(PREF_KEY_REELS_PER_HOUR_LIMIT, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getInt(PREF_KEY_REELS_PER_HOUR_LIMIT, 0)
     }
 }
