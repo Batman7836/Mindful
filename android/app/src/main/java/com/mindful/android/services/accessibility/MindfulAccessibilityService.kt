@@ -248,15 +248,37 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
             }
         }
 
-        // Inspect all visible TYPE_APPLICATION windows (covers split-screen & floating pop-up windows)
+        // Inspect all visible TYPE_APPLICATION windows (covers split-screen & floating pop-up windows
+        // while excluding Picture-in-Picture mini-windows and Mindful itself so closing YouTube
+        // cannot get stuck in a PiP re-trigger loop).
         runCatching {
             val allWindows = windows
             if (!allWindows.isNullOrEmpty()) {
+                val windowNodesByPkg = LinkedHashMap<String, AccessibilityNodeInfo>()
+                val candidates = ArrayList<AccessibilityWindowFilter.WindowCandidate>(allWindows.size)
+
                 for (window in allWindows) {
                     if (window.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
                     val root = window.root ?: continue
                     val pkg = root.packageName?.toString() ?: continue
-                    if (pkg.isNotBlank() && pkg != "null" && seenPackages.add(pkg)) {
+                    val isPip = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
+                        window.isInPictureInPictureMode
+                    candidates.add(
+                        AccessibilityWindowFilter.WindowCandidate(
+                            packageName = pkg,
+                            isApplicationWindow = true,
+                            isInPictureInPictureMode = isPip,
+                        )
+                    )
+                    if (!isPip && pkg != packageName && !windowNodesByPkg.containsKey(pkg)) {
+                        windowNodesByPkg[pkg] = root
+                    }
+                }
+
+                val filtered = AccessibilityWindowFilter.filterWindows(candidates, packageName)
+                for (pkg in filtered.activePackages) {
+                    val root = windowNodesByPkg[pkg] ?: continue
+                    if (seenPackages.add(pkg)) {
                         result.add(pkg to root)
                     }
                 }

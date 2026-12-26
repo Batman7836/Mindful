@@ -253,14 +253,21 @@ object OverlayBuilder {
         closeAppBtn.text = context.getString(R.string.app_paused_overlay_button_close_app, appName)
         closeAppBtn.setOnClickListener {
             ThreadUtils.runOnMainThread {
-                /// Go to home
-                val homeIntent = Intent(Intent.ACTION_MAIN)
-                homeIntent.addCategory(Intent.CATEGORY_HOME)
-                homeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.applicationContext.startActivity(homeIntent)
+                // Pause active video/media playback first so apps like YouTube do not shrink into
+                // a Picture-in-Picture mini-window instead of closing when navigating Home.
+                com.mindful.android.services.accessibility.AccessibilityWindowFilter
+                    .pauseMediaPlayback(context)
 
-                /// Remove overlay
+                // Remove overlay immediately so it never gets stuck on screen
                 dismissOverlay.invoke()
+
+                // Brief delay lets the media player process PAUSE before onUserLeaveHint triggers PiP
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    val homeIntent = Intent(Intent.ACTION_MAIN)
+                    homeIntent.addCategory(Intent.CATEGORY_HOME)
+                    homeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    context.applicationContext.startActivity(homeIntent)
+                }, 140L)
             }
         }
 

@@ -40,8 +40,20 @@ class OverlayManager(
     @Volatile
     private var currentOverlayPackage: String? = null
 
+    @Volatile
+    private var closingPackage: String? = null
+
+    @Volatile
+    private var closingSuppressUntilElapsedMs: Long = 0L
+
     private val windowManager: WindowManager =
         context.getSystemService(WINDOW_SERVICE) as WindowManager
+
+    fun markAppClosing(packageName: String) {
+        closingPackage = packageName
+        closingSuppressUntilElapsedMs = android.os.SystemClock.elapsedRealtime() + 1000L
+        dismissSheetOverlay()
+    }
 
 
     /// Animate out the overlay safely (handles detached/stale views on Samsung & OEMs #191, #245)
@@ -91,6 +103,13 @@ class OverlayManager(
         addReminderWithDelay: ((futureMinutes: Int) -> Unit)? = null,
         isMultiWindow: Boolean = false,
     ) {
+        // Avoid re-popping the overlay during the short Home transition right after user tapped Close
+        if (closingPackage == packageName &&
+            android.os.SystemClock.elapsedRealtime() < closingSuppressUntilElapsedMs
+        ) {
+            return
+        }
+
         // If already showing an overlay for the exact same package, skip duplicate;
         // otherwise dismiss any stale overlay first (#245, #251).
         if (overlays.isNotEmpty() && currentOverlayPackage == packageName) {
@@ -101,16 +120,11 @@ class OverlayManager(
             dismissSheetOverlay()
         }
 
-        // For floating/split-screen windows (#251, #336), also request Home action via Accessibility
-        // so the floating window is immediately minimized/closed behind the overlay.
-        if (isMultiWindow && Utils.isServiceRunning(context, MindfulAccessibilityService::class.java)) {
-            runCatching {
-                val closeIntent = Intent(
-                    context.applicationContext,
-                    MindfulAccessibilityService::class.java
-                ).setAction(ACTION_PERFORM_HOME_PRESS)
-                context.startService(closeIntent)
-            }
+        // Pause media playback when blocking so video apps (YouTube, etc.) stop immediately
+        // instead of playing in the background or shrinking into Picture-in-Picture.
+        if (restrictionState.screenTimeUsed >= restrictionState.screenTimeLimit) {
+            com.mindful.android.services.accessibility.AccessibilityWindowFilter
+                .pauseMediaPlayback(context)
         }
 
         ThreadUtils.runOnMainThread {
@@ -125,7 +139,7 @@ class OverlayManager(
                     context = context,
                     packageName = packageName,
                     state = restrictionState,
-                    dismissOverlay = ::dismissSheetOverlay,
+                    dismissOverlay = { markAppClosing(packageName) },
                     addReminderDelay = addReminderWithDelay,
                 ).apply {
                     systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
